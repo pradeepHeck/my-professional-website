@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="{{ current_lang }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ site_settings.business_name }} — {{ site_settings.tagline }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/css/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-icons/font/bootstrap-icons.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <!-- Top Utility Bar -->
+  <div class="bg-dark-navy text-light py-1 small d-none d-md-block">
+    <div class="container d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center gap-3">
+        <span><i class="bi bi-geo-alt-fill text-accent me-1"></i>{{ site_settings.service_city }}</span>
+        <span><i class="bi bi-clock me-1 text-accent"></i>{{ site_settings.operating_hours }}</span>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <a href="{{ url_for('main.track_public') }}" class="text-light text-decoration-none">
+          <i class="bi bi-truck me-1 text-accent"></i>Track Pickup
+        </a>
+        <div class="dropdown">
+          <a href="#" class="text-light text-decoration-none dropdown-toggle" data-bs-toggle="dropdown">
+            <i class="bi bi-translate me-1 text-accent"></i>{{ supported_langs[current_lang] }}
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            {% for code, label in supported_langs.items() %}
+              <li>
+                <a class="dropdown-item {% if code == current_lang %}active{% endif %}"
+                   href="{{ url_for('main.set_language', lang=code) }}">{{ label }}</a>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Navigation -->
+  <nav class="navbar navbar-expand-lg sk-navbar sticky-top">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark" href="{{ url_for('main.home') }}">
+        <span class="sk-brand-mark"><i class="bi bi-recycle"></i></span>
+        <span>
+          <span class="d-block lh-1 fs-5">{{ site_settings.business_name }}</span>
+          <small class="text-muted fw-normal" style="font-size: 0.7rem;">Mumbai Recycling Platform</small>
+        </span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+              aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNavbar">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
+          <li class="nav-item">
+            <a class="nav-link sk-nav-link {% if request.endpoint == 'main.home' %}active{% endif %}"
+               href="{{ url_for('main.home') }}">{{ _t('nav_home') }}</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link sk-nav-link {% if request.endpoint == 'main.categories' %}active{% endif %}"
+               href="{{ url_for('main.categories') }}">{{ _t('nav_categories') }}</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link sk-nav-link {% if request.endpoint == 'main.prices' %}active{% endif %}"
+               href="{{ url_for('main.prices') }}">{{ _t('nav_prices') }}</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link sk-nav-link {% if request.endpoint == 'main.calculator' %}active{% endif %}"
+               href="{{ url_for('main.calculator') }}">{{ _t('nav_calculator') }}</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link sk-nav-link {% if request.endpoint == 'main.how_it_works' %}active{% endif %}"
+               href="{{ url_for('main.how_it_works') }}">{{ _t('nav_how_it_works') }}</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link sk-nav-link {% if request.endpoint == 'main.about' %}active{% endif %}"
+               href="{{ url_for('main.about') }}">{{ _t('nav_about') }}</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link sk-nav-link {% if request.endpoint == 'main.contact' %}active{% endif %}"
+               href="{{ url_for('main.contact') }}">{{ _t('nav_contact') }}</a>
+          </li>
+        </ul>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <a href="{{ url_for('main.schedule_pickup') }}" class="btn btn-primary btn-sm px-3 py-2 fw-semibold">
+            <i class="bi bi-calendar-check me-1"></i>{{ _t('nav_schedule') }}
+          </a>
+          {% if current_user.is_authenticated %}
+            {% if current_user.is_admin %}
+              <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-primary btn-sm px-3 py-2 fw-semibold">
+                <i class="bi bi-speedometer2 me-1"></i>Admin Panel
+              </a>
+            {% else %}
+              <a href="{{ url_for('customer.dashboard') }}" class="btn btn-outline-primary btn-sm px-3 py-2 fw-semibold">
+                <i class="bi bi-person-circle me-1"></i>{{ _t('nav_dashboard') }}
+              </a>
+            {% endif %}
+            <a href="{{ url_for('auth.logout') }}" class="btn btn-light border btn-sm px-3 py-2">
+              {{ _t('nav_logout') }}
+            </a>
+          {% else %}
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary btn-sm px-3 py-2 fw-semibold">
+              {{ _t('nav_login') }}
+            </a>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-light border btn-sm px-3 py-2 fw-semibold">
+              {{ _t('nav_register') }}
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Flash Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="container mt-3">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category if category != 'message' else 'info' }} alert-dismissible fade show shadow-sm" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Main Content -->
+  <main class="flex-grow-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="sk-footer pt-5 pb-4 mt-5">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <span class="sk-brand-mark"><i class="bi bi-recycle"></i></span>
+            <span class="fs-5 fw-bold text-white">{{ site_settings.business_name }}</span>
+          </div>
+          <p class="small text-secondary-emphasis opacity-75 mb-3">
+            {{ site_settings.tagline }} Trusted digital doorstep scrap pickup and transparent recycling across {{ site_settings.service_city }}.
+          </p>
+          <div class="d-flex gap-2">
+            <a href="{{ whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-success">
+              <i class="bi bi-whatsapp me-1"></i>WhatsApp Us
+            </a>
+            <a href="{{ url_for('main.schedule_pickup') }}" class="btn btn-sm btn-outline-light">
+              Book Pickup
+            </a>
+          </div>
+        </div>
+
+        <div class="col-6 col-lg-2">
+          <h6 class="text-white fw-semibold mb-3">Explore</h6>
+          <ul class="list-unstyled small d-flex flex-column gap-2">
+            <li><a href="{{ url_for('main.home') }}">Home</a></li>
+            <li><a href="{{ url_for('main.categories') }}">Scrap Categories</a></li>
+            <li><a href="{{ url_for('main.prices') }}">Scrap Price List</a></li>
+            <li><a href="{{ url_for('main.calculator') }}">Price Calculator</a></li>
+            <li><a href="{{ url_for('main.how_it_works') }}">How It Works</a></li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-lg-3">
+          <h6 class="text-white fw-semibold mb-3">Support &amp; Legal</h6>
+          <ul class="list-unstyled small d-flex flex-column gap-2">
+            <li><a href="{{ url_for('main.track_public') }}">Track Pickup Status</a></li>
+            <li><a href="{{ url_for('main.about') }}">About Us</a></li>
+            <li><a href="{{ url_for('main.faq') }}">Frequently Asked Questions</a></li>
+            <li><a href="{{ url_for('main.privacy_policy') }}">Privacy Policy</a></li>
+            <li><a href="{{ url_for('main.terms') }}">Terms &amp; Conditions</a></li>
+            <li><a href="{{ url_for('auth.admin_login') }}">Admin Portal</a></li>
+          </ul>
+        </div>
+
+        <div class="col-lg-3">
+          <h6 class="text-white fw-semibold mb-3">Mumbai Operations</h6>
+          <ul class="list-unstyled small d-flex flex-column gap-2 opacity-75">
+            <li><i class="bi bi-telephone me-2 text-accent"></i>{{ site_settings.business_phone }}</li>
+            <li><i class="bi bi-envelope me-2 text-accent"></i>{{ site_settings.business_email }}</li>
+            <li><i class="bi bi-geo-alt me-2 text-accent"></i>{{ site_settings.business_address }}</li>
+            <li><i class="bi bi-clock me-2 text-accent"></i>{{ site_settings.operating_hours }}</li>
+          </ul>
+        </div>
+      </div>
+
+      <hr class="border-secondary my-4 opacity-25">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-center small opacity-75 gap-2">
+        <span>&copy; 2026 {{ site_settings.business_name }}. Serving Mumbai, Maharashtra, India.</span>
+        <span>All transactions in Indian Rupees (₹) &bull; Transparent Digital Weighing</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp Contact Button -->
+  <a href="{{ whatsapp_url }}" target="_blank" rel="noopener" class="sk-whatsapp-fab"
+     title="Chat on WhatsApp" aria-label="Chat on WhatsApp">
+    <i class="bi bi-whatsapp"></i>
+  </a>
+
+  <script src="{{ url_for('static', filename='vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts_extra %}{% endblock %}
+</body>
+</html>

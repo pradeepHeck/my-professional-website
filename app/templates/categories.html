@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Scrap Categories — {{ site_settings.business_name }}{% endblock %}
+
+{% block content %}
+<section class="bg-white border-bottom py-4">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <h1 class="h2 fw-bold mb-1">Scrap Categories</h1>
+      <p class="text-muted mb-0">Select a category below to sell directly or inspect sample per-kg rates.</p>
+    </div>
+    <form method="get" class="d-flex gap-2">
+      <input type="text" name="q" value="{{ search }}" class="form-control" placeholder="Search categories...">
+      <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i></button>
+      {% if search %}
+        <a href="{{ url_for('main.categories') }}" class="btn btn-outline-secondary">Reset</a>
+      {% endif %}
+    </form>
+  </div>
+</section>
+
+<section class="sk-section py-5">
+  <div class="container">
+    {% if categories %}
+      <div class="row g-4">
+        {% for cat in categories %}
+          <div class="col-sm-6 col-md-4 col-lg-3">
+            <div class="sk-card sk-card-hover p-3 h-100 d-flex flex-column">
+              <img src="{{ url_for('static', filename=cat.image_path or 'images/categories/default.svg') }}"
+                   alt="{{ cat.name }}" class="sk-category-img mb-3">
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <div>
+                  <h2 class="h6 fw-bold mb-0">{{ cat.name }}</h2>
+                  {% if cat.name_hi %}
+                    <small class="text-muted">{{ cat.name_hi }}</small>
+                  {% endif %}
+                </div>
+                <span class="sk-price-pill">₹{{ '%.2f'|format(cat.current_price) }}/{{ cat.unit }}</span>
+              </div>
+              <p class="small text-muted flex-grow-1 mb-3">{{ cat.description }}</p>
+              <div class="d-grid gap-2">
+                <a href="{{ url_for('main.schedule_pickup', category_id=cat.id) }}" class="btn btn-primary btn-sm fw-semibold">
+                  <i class="bi bi-truck me-1"></i>Sell Now
+                </a>
+                <a href="{{ url_for('main.calculator', category_id=cat.id) }}" class="btn btn-outline-primary btn-sm">
+                  <i class="bi bi-calculator me-1"></i>Estimate Price
+                </a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="sk-card p-5 text-center">
+        <i class="bi bi-search fs-1 text-muted"></i>
+        <h3 class="h5 mt-3">No matching scrap categories found</h3>
+        <p class="text-muted">Try clearing your search filter or schedule a pickup under "Other Scrap".</p>
+        <a href="{{ url_for('main.categories') }}" class="btn btn-primary">Show All Categories</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

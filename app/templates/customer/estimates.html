@@ -1,0 +1,66 @@
+{% extends "customer/layout.html" %}
+{% block title %}Price Estimates — {{ site_settings.business_name }}{% endblock %}
+{% block page_heading %}Price Estimates &amp; Calculator{% endblock %}
+
+{% block customer_content %}
+<div class="row g-4" id="scrap-calculator-app">
+  <div class="col-lg-6">
+    <div class="sk-card p-4 h-100">
+      <h2 class="h6 fw-bold mb-3"><i class="bi bi-calculator text-primary me-2"></i>Quick Estimate Calculator</h2>
+      <div class="mb-3">
+        <label for="calc-category" class="form-label fw-semibold small">Scrap Category</label>
+        <select id="calc-category" class="form-select">
+          {% for cat in categories %}
+            <option value="{{ cat.id }}" data-name="{{ cat.name }}" data-price="{{ '%.2f'|format(cat.current_price) }}">
+              {{ cat.name }} (₹{{ '%.2f'|format(cat.current_price) }}/{{ cat.unit }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="mb-3">
+        <label for="calc-weight" class="form-label fw-semibold small">Estimated Weight (kg)</label>
+        <input type="number" id="calc-weight" class="form-control" min="0" step="0.5" value="15">
+      </div>
+      <div class="p-3 rounded-3 bg-soft-green border border-success-subtle mb-3">
+        <div class="small text-muted">Estimated Payout (<span id="calc-rate">₹0.00/kg</span> &times; <span id="calc-weight-summary">0 kg</span>)</div>
+        <div id="calc-total" class="h3 fw-bold text-primary mb-0">₹0.00</div>
+      </div>
+      <a id="calc-book-link" href="{{ url_for('customer.sell_scrap') }}" data-base-url="{{ url_for('customer.sell_scrap') }}" class="btn btn-primary w-100">
+        Proceed to Sell Scrap
+      </a>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="sk-card p-4 h-100">
+      <h2 class="h6 fw-bold mb-3">Estimate vs Finalized Booking Comparison</h2>
+      {% if bookings %}
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0 small">
+            <thead class="table-light">
+              <tr>
+                <th>Booking</th>
+                <th>Category</th>
+                <th>Estimated</th>
+                <th>Final</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for b in bookings[:8] %}
+                <tr>
+                  <td class="fw-semibold">{{ b.booking_id }}</td>
+                  <td>{{ b.category.name }}</td>
+                  <td>{{ format_inr(b.estimated_price) }}</td>
+                  <td class="fw-bold text-primary">{{ format_inr(b.final_price) }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">Your booking estimates and finalized payouts will appear here once you schedule pickups.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "customer/layout.html" %}
+{% block title %}Pickup History — {{ site_settings.business_name }}{% endblock %}
+{% block page_heading %}Completed &amp; Past Pickup History{% endblock %}
+
+{% block customer_content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="sk-stat-card d-flex align-items-center gap-3">
+      <div class="sk-icon-box"><i class="bi bi-bag-check"></i></div>
+      <div>
+        <div class="text-muted small">Total Recycled Scrap Weight</div>
+        <div class="h4 fw-bold mb-0">{{ '%.2f'|format(total_weight) }} kg</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="sk-stat-card d-flex align-items-center gap-3">
+      <div class="sk-icon-box bg-primary text-white"><i class="bi bi-wallet2"></i></div>
+      <div>
+        <div class="text-muted small">Total Completed Payouts</div>
+        <div class="h4 fw-bold mb-0 text-primary">{{ format_inr(total_payout) }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sk-card p-4">
+  {% if bookings %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 small">
+        <thead class="table-light">
+          <tr>
+            <th>Booking ID</th>
+            <th>Category</th>
+            <th>Verified Weight</th>
+            <th>Final Amount</th>
+            <th>Payment Method</th>
+            <th>Status</th>
+            <th class="text-end">Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in bookings %}
+            <tr>
+              <td class="fw-bold">{{ b.booking_id }}</td>
+              <td>{{ b.category.name }}</td>
+              <td>{{ b.verified_weight or b.estimated_weight }} kg</td>
+              <td class="fw-semibold text-primary">{{ format_inr(b.final_price or b.estimated_price) }}</td>
+              <td>{{ b.payment.payment_method if b.payment else '—' }}</td>
+              <td><span class="badge rounded-pill {{ status_badge_class(b.status) }}">{{ b.status }}</span></td>
+              <td class="text-end">
+                <a href="{{ url_for('customer.track_pickup_detail', booking_id=b.booking_id) }}" class="btn btn-sm btn-outline-primary">View</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-clock-history fs-1"></i>
+      <p class="mt-2 mb-0">Completed and cancelled pickup history will appear here.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

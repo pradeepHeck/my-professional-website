@@ -1,0 +1,74 @@
+{% extends "admin/layout.html" %}
+{% block title %}Manage Customers — {{ site_settings.business_name }}{% endblock %}
+{% block page_heading %}Manage Customers{% endblock %}
+
+{% block admin_content %}
+<div class="sk-card p-4">
+  <form method="get" class="row g-2 align-items-center mb-4">
+    <div class="col-md-5">
+      <input type="text" name="q" value="{{ search }}" class="form-control" placeholder="Search name, email, mobile, or Mumbai area...">
+    </div>
+    <div class="col-md-4">
+      <select name="status" class="form-select">
+        <option value="">All Account States</option>
+        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+        <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Deactivated</option>
+      </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-primary flex-grow-1">Search</button>
+      <a href="{{ url_for('admin.customers') }}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th>
+          <th>Customer Name</th>
+          <th>Contact</th>
+          <th>Area &amp; Pincode</th>
+          <th>Bookings</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in customers %}
+          <tr>
+            <td>#{{ c.id }}</td>
+            <td class="fw-bold">{{ c.name }}</td>
+            <td>
+              <div>{{ c.email }}</div>
+              <small class="text-muted">{{ c.mobile }}</small>
+            </td>
+            <td>{{ c.area or '—' }} {% if c.pincode %}({{ c.pincode }}){% endif %}</td>
+            <td>{{ c.pickup_requests.count() }}</td>
+            <td>
+              {% if c.is_active %}
+                <span class="badge bg-success-subtle text-success-emphasis">Active</span>
+              {% else %}
+                <span class="badge bg-danger-subtle text-danger-emphasis">Inactive</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-2">
+                <a href="{{ url_for('admin.customer_detail', user_id=c.id) }}" class="btn btn-sm btn-outline-primary">Details</a>
+                <form method="post" action="{{ url_for('admin.toggle_customer_status', user_id=c.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm {{ 'btn-outline-danger' if c.is_active else 'btn-outline-success' }}">
+                    {{ 'Deactivate' if c.is_active else 'Activate' }}
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="text-center py-4 text-muted">No customers found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

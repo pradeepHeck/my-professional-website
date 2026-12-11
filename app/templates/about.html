@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}About Us — {{ site_settings.business_name }}{% endblock %}
+
+{% block content %}
+<section class="bg-white border-bottom py-5">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <span class="sk-hero-badge mb-3"><i class="bi bi-leaf"></i> Mumbai's Digital Recycling Partner</span>
+        <h1 class="display-6 fw-bold mb-3">Modernizing Scrap Collection Across Mumbai</h1>
+        <p class="lead text-muted mb-0">
+          ScrapKart connects households, offices, shops, and commercial establishments across Mumbai with a transparent, reliable doorstep scrap pickup and recycling service.
+        </p>
+      </div>
+      <div class="col-lg-5 text-center">
+        <img src="{{ url_for('static', filename='images/hero-recycling.svg') }}" alt="ScrapKart Mumbai Operations" class="img-fluid rounded-4" style="max-height: 280px;">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sk-section">
+  <div class="container">
+    <div class="row g-4 mb-5">
+      <div class="col-md-4">
+        <div class="sk-card p-4 h-100">
+          <div class="sk-icon-box mb-3"><i class="bi bi-bullseye"></i></div>
+          <h2 class="h5 fw-bold">Our Mission</h2>
+          <p class="small text-muted mb-0">
+            Make selling recyclable scrap as effortless as ordering groceries online — with honest digital weights and instant digital payments.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="sk-card p-4 h-100">
+          <div class="sk-icon-box mb-3"><i class="bi bi-eye"></i></div>
+          <h2 class="h5 fw-bold">Full Transparency</h2>
+          <p class="small text-muted mb-0">
+            Customers see indicative per-kg rates upfront, track every booking stage online, and receive verified weight receipts.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="sk-card p-4 h-100">
+          <div class="sk-icon-box mb-3"><i class="bi bi-recycle"></i></div>
+          <h2 class="h5 fw-bold">Circular Economy</h2>
+          <p class="small text-muted mb-0">
+            Sorted paper, cardboard, metals, plastics, and e-waste are channelled directly to certified Maharashtra recyclers.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="sk-card p-4">
+      <h3 class="h5 fw-bold mb-3"><i class="bi bi-geo-alt-fill text-primary me-2"></i>Mumbai Service Coverage</h3>
+      <p class="small text-muted mb-3">We serve residential and commercial pincodes across Greater Mumbai:</p>
+      <div class="d-flex flex-wrap gap-2">
+        {% for area, pin in mumbai_areas %}
+          <span class="badge bg-light text-dark border px-3 py-2 fw-normal">{{ area }} ({{ pin }})</span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

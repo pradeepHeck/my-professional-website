@@ -1,0 +1,73 @@
+{% extends "admin/layout.html" %}
+{% block title %}Website Settings — {{ site_settings.business_name }}{% endblock %}
+{% block page_heading %}Website &amp; Business Settings{% endblock %}
+
+{% block admin_content %}
+<div class="sk-card p-4" style="max-width: 900px;">
+  <p class="small text-muted mb-4">
+    Configure your public business contact details, WhatsApp integration, Mumbai map embed URL, and pickup notices.
+  </p>
+  <form method="post" action="{{ url_for('admin.settings') }}" data-loading-submit novalidate>
+    {{ form.hidden_tag() }}
+    <div class="row g-3">
+      <div class="col-md-6">
+        {{ form.business_name.label(class="form-label fw-semibold small") }}
+        {{ form.business_name(class="form-control") }}
+      </div>
+      <div class="col-md-6">
+        {{ form.tagline.label(class="form-label fw-semibold small") }}
+        {{ form.tagline(class="form-control") }}
+      </div>
+      <div class="col-md-6">
+        {{ form.business_phone.label(class="form-label fw-semibold small") }}
+        {{ form.business_phone(class="form-control") }}
+      </div>
+      <div class="col-md-6">
+        {{ form.business_email.label(class="form-label fw-semibold small") }}
+        {{ form.business_email(class="form-control") }}
+      </div>
+      <div class="col-12">
+        {{ form.business_address.label(class="form-label fw-semibold small") }}
+        {{ form.business_address(rows="2", class="form-control") }}
+      </div>
+      <div class="col-md-6">
+        {{ form.whatsapp_number.label(class="form-label fw-semibold small") }}
+        {{ form.whatsapp_number(class="form-control") }}
+      </div>
+      <div class="col-md-6">
+        {{ form.whatsapp_message.label(class="form-label fw-semibold small") }}
+        {{ form.whatsapp_message(class="form-control") }}
+      </div>
+      <div class="col-md-6">
+        {{ form.operating_hours.label(class="form-label fw-semibold small") }}
+        {{ form.operating_hours(class="form-control") }}
+      </div>
+      <div class="col-md-6">
+        {{ form.service_city.label(class="form-label fw-semibold small") }}
+        {{ form.service_city(class="form-control") }}
+      </div>
+      <div class="col-md-6">
+        {{ form.min_pickup_weight_kg.label(class="form-label fw-semibold small") }}
+        {{ form.min_pickup_weight_kg(class="form-control") }}
+      </div>
+      <div class="col-md-6">
+        {{ form.default_language.label(class="form-label fw-semibold small") }}
+        {{ form.default_language(class="form-select") }}
+      </div>
+      <div class="col-12">
+        {{ form.google_maps_embed_url.label(class="form-label fw-semibold small") }}
+        {{ form.google_maps_embed_url(rows="2", class="form-control") }}
+      </div>
+      <div class="col-12">
+        {{ form.pickup_notice.label(class="form-label fw-semibold small") }}
+        {{ form.pickup_notice(rows="2", class="form-control") }}
+      </div>
+      <div class="col-12 pt-2">
+        <button type="submit" class="btn btn-primary btn-lg px-4 fw-semibold">
+          <i class="bi bi-save me-2"></i>Save Website Settings
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

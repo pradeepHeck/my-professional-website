@@ -1,0 +1,85 @@
+{% extends "admin/layout.html" %}
+{% block title %}Pickup Scheduling — {{ site_settings.business_name }}{% endblock %}
+{% block page_heading %}Manage Pickup Scheduling{% endblock %}
+
+{% block admin_content %}
+<div class="sk-card p-4 mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-4">
+      <label class="form-label fw-semibold small">Filter by Pickup Date</label>
+      <input type="date" name="date" value="{{ filter_date }}" class="form-control">
+    </div>
+    <div class="col-md-5">
+      <label class="form-label fw-semibold small">Filter by Time Slot</label>
+      <select name="slot" class="form-select">
+        <option value="">All Time Slots</option>
+        {% for sl in time_slots %}
+          <option value="{{ sl }}" {% if slot_filter == sl %}selected{% endif %}>{{ sl }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-primary flex-grow-1">Apply Filter</button>
+      <a href="{{ url_for('admin.scheduling') }}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="sk-card p-4">
+  <h2 class="h6 fw-bold mb-3">Active &amp; Upcoming Pickups ({{ bookings|length }})</h2>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th>Booking</th>
+          <th>Area &amp; Customer</th>
+          <th>Status</th>
+          <th>Assign Schedule &amp; Collector</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in bookings %}
+          <tr>
+            <td>
+              <a href="{{ url_for('admin.request_detail', req_id=b.id) }}" class="fw-bold text-decoration-none">{{ b.booking_id }}</a>
+              <div class="text-muted">{{ b.category.name }} ({{ b.estimated_weight }} kg)</div>
+            </td>
+            <td>
+              <div class="fw-semibold">{{ b.customer_name }}</div>
+              <small class="text-muted">{{ b.area }} ({{ b.pincode }}) &bull; {{ b.mobile }}</small>
+            </td>
+            <td><span class="badge rounded-pill {{ status_badge_class(b.status) }}">{{ b.status }}</span></td>
+            <td>
+              <form method="post" action="{{ url_for('admin.scheduling') }}" class="row g-1 align-items-center">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="request_id" value="{{ b.id }}">
+                <div class="col-md-3">
+                  <input type="date" name="scheduled_date" value="{{ b.effective_pickup_date.isoformat() }}" class="form-control form-control-sm" required>
+                </div>
+                <div class="col-md-4">
+                  <select name="scheduled_time_slot" class="form-select form-select-sm">
+                    {% for sl in time_slots %}
+                      <option value="{{ sl }}" {% if b.effective_time_slot == sl %}selected{% endif %}>{{ sl }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="col-md-2">
+                  <input type="text" name="assigned_collector_name" value="{{ b.assigned_collector_name or '' }}" class="form-control form-control-sm" placeholder="Collector">
+                </div>
+                <div class="col-md-2">
+                  <input type="text" name="assigned_collector_phone" value="{{ b.assigned_collector_phone or '' }}" class="form-control form-control-sm" placeholder="Phone">
+                </div>
+                <div class="col-md-1 d-grid">
+                  <button type="submit" class="btn btn-sm btn-primary" title="Save Schedule">Save</button>
+                </div>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="text-center py-4 text-muted">No pending or scheduled pickups matching your criteria.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

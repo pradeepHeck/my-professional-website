@@ -1,0 +1,88 @@
+{% extends "admin/layout.html" %}
+{% block title %}Manage Pickup Requests — {{ site_settings.business_name }}{% endblock %}
+{% block page_heading %}Manage Pickup Requests{% endblock %}
+
+{% block admin_content %}
+<div class="sk-card p-4">
+  <form method="get" class="row g-2 align-items-center mb-4">
+    <div class="col-md-4">
+      <input type="text" name="q" value="{{ search }}" class="form-control" placeholder="Search Booking ID, customer, mobile, area...">
+    </div>
+    <div class="col-md-3">
+      <select name="status" class="form-select">
+        <option value="">All Statuses</option>
+        {% for st in statuses %}
+          <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select name="category_id" class="form-select">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if selected_category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-primary flex-grow-1">Filter</button>
+      <a href="{{ url_for('admin.requests_list') }}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th>Booking ID</th>
+          <th>Customer</th>
+          <th>Area / Pin</th>
+          <th>Category &amp; Weight</th>
+          <th>Pickup Date</th>
+          <th>Est. / Final ₹</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in bookings %}
+          <tr>
+            <td class="fw-bold">{{ b.booking_id }}</td>
+            <td>
+              <div>{{ b.customer_name }}</div>
+              <small class="text-muted">{{ b.mobile }}</small>
+            </td>
+            <td>{{ b.area }}<br><small class="text-muted">{{ b.pincode }}</small></td>
+            <td>
+              <div>{{ b.category.name }}</div>
+              <small class="text-muted">Est: {{ b.estimated_weight }} kg {% if b.verified_weight %}/ Ver: {{ b.verified_weight }} kg{% endif %}</small>
+            </td>
+            <td>
+              <div>{{ b.effective_pickup_date.strftime('%d %b %Y') }}</div>
+              <small class="text-muted">{{ b.effective_time_slot }}</small>
+            </td>
+            <td class="fw-semibold text-primary">
+              {{ format_inr(b.final_price or b.estimated_price) }}
+            </td>
+            <td><span class="badge rounded-pill {{ status_badge_class(b.status) }}">{{ b.status }}</span></td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-1">
+                {% if b.status == 'Pending' %}
+                  <form method="post" action="{{ url_for('admin.request_quick_action', req_id=b.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="confirm">
+                    <button type="submit" class="btn btn-sm btn-success" title="Confirm">Confirm</button>
+                  </form>
+                {% endif %}
+                <a href="{{ url_for('admin.request_detail', req_id=b.id) }}" class="btn btn-sm btn-primary">Manage</a>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="text-center py-4 text-muted">No pickup requests found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

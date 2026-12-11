@@ -1,0 +1,117 @@
+{% extends "admin/layout.html" %}
+{% block title %}Manage Scrap Categories — {{ site_settings.business_name }}{% endblock %}
+{% block page_heading %}Manage Scrap Categories{% endblock %}
+
+{% block admin_content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="sk-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">{{ 'Edit Category' if edit_category else 'Add New Category' }}</h2>
+        {% if edit_category %}
+          <a href="{{ url_for('admin.categories') }}" class="btn btn-sm btn-outline-secondary">Cancel Edit</a>
+        {% endif %}
+      </div>
+      <form method="post" action="{{ url_for('admin.categories') }}" data-loading-submit novalidate>
+        {{ form.hidden_tag() }}
+        {% if edit_category %}
+          <input type="hidden" name="category_id" value="{{ edit_category.id }}">
+        {% endif %}
+        <div class="mb-3">
+          {{ form.name.label(class="form-label fw-semibold small") }}
+          {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else "")) }}
+          {% for err in form.name.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="mb-3">
+          {{ form.name_hi.label(class="form-label fw-semibold small") }}
+          {{ form.name_hi(class="form-control", placeholder="Hindi label for future i18n") }}
+        </div>
+        <div class="mb-3">
+          {{ form.description.label(class="form-label fw-semibold small") }}
+          {{ form.description(rows="3", class="form-control" + (" is-invalid" if form.description.errors else "")) }}
+          {% for err in form.description.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            {{ form.initial_price.label(class="form-label fw-semibold small") }}
+            {{ form.initial_price(class="form-control", placeholder="15.00") }}
+          </div>
+          <div class="col-6">
+            {{ form.min_weight_kg.label(class="form-label fw-semibold small") }}
+            {{ form.min_weight_kg(class="form-control") }}
+          </div>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-8">
+            {{ form.icon_class.label(class="form-label fw-semibold small") }}
+            {{ form.icon_class(class="form-control") }}
+          </div>
+          <div class="col-4">
+            {{ form.display_order.label(class="form-label fw-semibold small") }}
+            {{ form.display_order(class="form-control") }}
+          </div>
+        </div>
+        <div class="form-check mb-3">
+          {{ form.is_active(class="form-check-input") }}
+          {{ form.is_active.label(class="form-check-label small") }}
+        </div>
+        <button type="submit" class="btn btn-primary w-100 fw-semibold">
+          {{ 'Update Category' if edit_category else 'Create Category' }}
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="sk-card p-4">
+      <h2 class="h6 fw-bold mb-3">All Categories ({{ categories|length }})</h2>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+          <thead class="table-light">
+            <tr>
+              <th>Order</th>
+              <th>Category</th>
+              <th>Current Rate</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for cat in categories %}
+              <tr>
+                <td>{{ cat.display_order }}</td>
+                <td>
+                  <div class="fw-bold"><i class="bi {{ cat.icon_class }} text-primary me-1"></i>{{ cat.name }}</div>
+                  <small class="text-muted">{{ cat.description[:60] }}{% if cat.description|length > 60 %}...{% endif %}</small>
+                </td>
+                <td class="fw-semibold text-primary">₹{{ '%.2f'|format(cat.current_price) }}/{{ cat.unit }}</td>
+                <td>
+                  <span class="badge {{ 'bg-success-subtle text-success-emphasis' if cat.is_active else 'bg-secondary-subtle text-secondary' }}">
+                    {{ 'Active' if cat.is_active else 'Inactive' }}
+                  </span>
+                </td>
+                <td class="text-end">
+                  <div class="d-inline-flex gap-1">
+                    <a href="{{ url_for('admin.categories', edit_id=cat.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                    <form method="post" action="{{ url_for('admin.toggle_category', cat_id=cat.id) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn btn-sm btn-outline-secondary">
+                        {{ 'Deactivate' if cat.is_active else 'Activate' }}
+                      </button>
+                    </form>
+                    <form method="post" action="{{ url_for('admin.delete_category', cat_id=cat.id) }}"
+                          onsubmit="return confirm('Delete or deactivate {{ cat.name }}?');">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

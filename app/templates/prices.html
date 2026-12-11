@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Scrap Price List — {{ site_settings.business_name }}{% endblock %}
+
+{% block content %}
+<section class="bg-white border-bottom py-4">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <h1 class="h2 fw-bold mb-1">Mumbai Scrap Price List</h1>
+      <p class="text-muted mb-0">Current sample rates per kilogram in Indian Rupees (₹).</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('main.calculator') }}" class="btn btn-outline-primary">
+        <i class="bi bi-calculator me-1"></i>Price Calculator
+      </a>
+      <a href="{{ url_for('main.schedule_pickup') }}" class="btn btn-primary">
+        <i class="bi bi-calendar-check me-1"></i>Book Pickup
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="sk-section py-5">
+  <div class="container">
+    <div class="alert alert-success border-success-subtle d-flex align-items-start gap-2 mb-4">
+      <i class="bi bi-info-circle-fill fs-5 mt-1"></i>
+      <div class="small">
+        <strong>Sample Rate Notice:</strong> {{ site_settings.pickup_notice or 'Displayed rates are sample indicative prices. Final price is confirmed after physical inspection and digital weight verification at your doorstep.' }}
+      </div>
+    </div>
+
+    <div class="sk-card overflow-hidden">
+      <div class="p-3 border-bottom bg-light d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span class="fw-semibold"><i class="bi bi-table me-2 text-primary"></i>Active Scrap Rates ({{ categories|length }} items)</span>
+        <form method="get" class="d-flex gap-2">
+          <input type="text" name="q" value="{{ search }}" class="form-control form-control-sm" placeholder="Filter by material...">
+          <button type="submit" class="btn btn-sm btn-primary">Filter</button>
+        </form>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Category</th>
+              <th>Description</th>
+              <th>Min Weight</th>
+              <th>Sample Rate / KG</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for cat in categories %}
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="sk-icon-box" style="width: 38px; height: 38px; font-size: 1rem;">
+                      <i class="bi {{ cat.icon_class }}"></i>
+                    </span>
+                    <div>
+                      <div class="fw-bold">{{ cat.name }}</div>
+                      {% if cat.name_hi %}<small class="text-muted">{{ cat.name_hi }}</small>{% endif %}
+                    </div>
+                  </div>
+                </td>
+                <td class="small text-muted" style="max-width: 340px;">{{ cat.description }}</td>
+                <td class="small">
+                  {% if cat.active_price_record %}{{ cat.active_price_record.min_weight_kg }} kg{% else %}1.00 kg{% endif %}
+                </td>
+                <td>
+                  <span class="sk-price-pill">₹{{ '%.2f'|format(cat.current_price) }}/{{ cat.unit }}</span>
+                </td>
+                <td class="text-end">
+                  <div class="d-inline-flex gap-2">
+                    <a href="{{ url_for('main.calculator', category_id=cat.id) }}" class="btn btn-sm btn-outline-primary">
+                      Calculate
+                    </a>
+                    <a href="{{ url_for('main.schedule_pickup', category_id=cat.id) }}" class="btn btn-sm btn-primary">
+                      Sell Now
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="5" class="text-center py-4 text-muted">No matching scrap rates found.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

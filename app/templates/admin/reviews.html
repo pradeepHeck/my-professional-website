@@ -1,0 +1,56 @@
+{% extends "admin/layout.html" %}
+{% block title %}Manage Reviews — {{ site_settings.business_name }}{% endblock %}
+{% block page_heading %}Manage Customer Reviews{% endblock %}
+
+{% block admin_content %}
+<div class="sk-card p-4">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th>Reviewer</th>
+          <th>Rating</th>
+          <th>Comment</th>
+          <th>Visibility</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rev in reviews %}
+          <tr>
+            <td>
+              <div class="fw-bold">{{ rev.reviewer_name }}</div>
+              <small class="text-muted">{{ rev.area or 'Mumbai' }} &bull; {{ rev.created_at.strftime('%d %b %Y') }}</small>
+            </td>
+            <td class="text-warning">
+              {% for _ in range(rev.rating) %}<i class="bi bi-star-fill"></i>{% endfor %}
+            </td>
+            <td style="max-width: 420px;">{{ rev.comment }}</td>
+            <td>
+              <span class="badge {{ 'bg-success-subtle text-success-emphasis' if rev.is_approved else 'bg-warning-subtle text-warning-emphasis' }}">
+                {{ 'Approved (Public)' if rev.is_approved else 'Pending Moderation' }}
+              </span>
+            </td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-1">
+                <form method="post" action="{{ url_for('admin.toggle_review', review_id=rev.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm {{ 'btn-outline-secondary' if rev.is_approved else 'btn-success' }}">
+                    {{ 'Hide' if rev.is_approved else 'Approve' }}
+                  </button>
+                </form>
+                <form method="post" action="{{ url_for('admin.delete_review', review_id=rev.id) }}" onsubmit="return confirm('Delete this review?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="text-center py-4 text-muted">No reviews submitted yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

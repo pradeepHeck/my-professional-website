@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "_tracking_widget.html" import render_tracking_card %}
+{% block title %}Track Scrap Pickup — {{ site_settings.business_name }}{% endblock %}
+
+{% block content %}
+<section class="bg-white border-bottom py-4">
+  <div class="container">
+    <h1 class="h2 fw-bold mb-1">Track Your Scrap Pickup</h1>
+    <p class="text-muted mb-0">Enter your Booking ID and registered mobile number or email address to check live pickup progress.</p>
+  </div>
+</section>
+
+<section class="sk-section py-5">
+  <div class="container">
+    <div class="sk-card p-4 mb-4">
+      <form method="get" action="{{ url_for('main.track_public') }}" class="row g-3 align-items-end">
+        <div class="col-md-5">
+          <label for="track-booking-id" class="form-label fw-semibold">Booking ID</label>
+          <input type="text" id="track-booking-id" name="booking_id" value="{{ booking_id_input }}"
+                 class="form-control" placeholder="e.g., SK-20261211-1001" required>
+        </div>
+        <div class="col-md-5">
+          <label for="track-contact" class="form-label fw-semibold">Registered Mobile or Email</label>
+          <input type="text" id="track-contact" name="contact" value="{{ contact_input }}"
+                 class="form-control" placeholder="e.g., 9800000001 or you@example.com"
+                 {% if not (current_user.is_authenticated) %}required{% endif %}>
+        </div>
+        <div class="col-md-2 d-grid">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-search me-1"></i>Track
+          </button>
+        </div>
+      </form>
+    </div>
+
+    {% if booking %}
+      {{ render_tracking_card(booking, pipeline_steps, status_badge_class, format_inr) }}
+    {% else %}
+      <div class="sk-card p-4 text-center text-muted">
+        <i class="bi bi-truck fs-2 text-primary"></i>
+        <p class="mt-2 mb-0">Enter a valid Booking ID above to inspect real-time status, verified weight, and payout details.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

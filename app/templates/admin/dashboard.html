@@ -1,0 +1,166 @@
+{% extends "admin/layout.html" %}
+{% block title %}Admin Dashboard — {{ site_settings.business_name }}{% endblock %}
+{% block page_heading %}Operations Overview{% endblock %}
+
+{% block admin_content %}
+<!-- 6 Required KPI Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-4 col-xxl-2">
+    <div class="sk-stat-card">
+      <div class="text-muted small">Total Customers</div>
+      <div class="h4 fw-bold mb-0 mt-1">{{ total_customers }}</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-4 col-xxl-2">
+    <div class="sk-stat-card">
+      <div class="text-muted small">Total Scrap Requests</div>
+      <div class="h4 fw-bold mb-0 mt-1">{{ total_requests }}</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-4 col-xxl-2">
+    <div class="sk-stat-card">
+      <div class="text-muted small">Pending Bookings</div>
+      <div class="h4 fw-bold mb-0 mt-1 text-warning-emphasis">{{ pending_bookings }}</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-4 col-xxl-2">
+    <div class="sk-stat-card">
+      <div class="text-muted small">Completed Pickups</div>
+      <div class="h4 fw-bold mb-0 mt-1 text-success">{{ completed_pickups }}</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-4 col-xxl-2">
+    <div class="sk-stat-card">
+      <div class="text-muted small">Total Scrap Weight</div>
+      <div class="h4 fw-bold mb-0 mt-1">{{ '%.1f'|format(total_scrap_weight) }} kg</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-4 col-xxl-2">
+    <div class="sk-stat-card border-success-subtle bg-soft-green">
+      <div class="text-muted small">Total Payments</div>
+      <div class="h4 fw-bold mb-0 mt-1 text-primary">{{ format_inr(total_payments) }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Alerts Strip -->
+{% if open_messages_count > 0 or pending_reviews_count > 0 %}
+<div class="d-flex flex-wrap gap-3 mb-4">
+  {% if open_messages_count > 0 %}
+    <a href="{{ url_for('admin.messages') }}" class="btn btn-sm btn-warning">
+      <i class="bi bi-envelope-exclamation me-1"></i>{{ open_messages_count }} Open Support/Contact Message(s)
+    </a>
+  {% endif %}
+  {% if pending_reviews_count > 0 %}
+    <a href="{{ url_for('admin.reviews') }}" class="btn btn-sm btn-outline-primary">
+      <i class="bi bi-star-half me-1"></i>{{ pending_reviews_count }} Pending Review(s) for Approval
+    </a>
+  {% endif %}
+</div>
+{% endif %}
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="sk-card p-4 h-100">
+      <h2 class="h6 fw-bold mb-3">7-Day Pickup Requests &amp; Payouts (₹)</h2>
+      <canvas id="adminDailyChart" height="140"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="sk-card p-4 h-100">
+      <h2 class="h6 fw-bold mb-3">Scrap Weight by Category (kg)</h2>
+      <canvas id="adminCategoryChart" height="180"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Pickup Requests Table -->
+<div class="sk-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h6 fw-bold mb-0">Recent Pickup Requests</h2>
+    <a href="{{ url_for('admin.requests_list') }}" class="btn btn-sm btn-outline-primary">Manage All</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th>Booking ID</th>
+          <th>Customer</th>
+          <th>Area</th>
+          <th>Category &amp; Weight</th>
+          <th>Est. / Final</th>
+          <th>Status</th>
+          <th class="text-end">Manage</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for req in recent_requests %}
+          <tr>
+            <td class="fw-bold">{{ req.booking_id }}</td>
+            <td>
+              <div>{{ req.customer_name }}</div>
+              <small class="text-muted">{{ req.mobile }}</small>
+            </td>
+            <td>{{ req.area }} ({{ req.pincode }})</td>
+            <td>{{ req.category.name }} &bull; {{ req.verified_weight or req.estimated_weight }} kg</td>
+            <td class="fw-semibold text-primary">{{ format_inr(req.final_price or req.estimated_price) }}</td>
+            <td><span class="badge rounded-pill {{ status_badge_class(req.status) }}">{{ req.status }}</span></td>
+            <td class="text-end">
+              <a href="{{ url_for('admin.request_detail', req_id=req.id) }}" class="btn btn-sm btn-primary">Open</a>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="text-center py-4 text-muted">No pickup requests yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const dailyCtx = document.getElementById("adminDailyChart");
+  if (dailyCtx && typeof Chart !== "undefined") {
+    new Chart(dailyCtx, {
+      type: "bar",
+      data: {
+        labels: {{ daily_labels|tojson }},
+        datasets: [
+          {
+            label: "Requests",
+            data: {{ daily_counts|tojson }},
+            backgroundColor: "#15803D",
+            borderRadius: 6
+          },
+          {
+            label: "Payouts (₹ / 100)",
+            data: {{ daily_revenue|tojson }}.map(v => +(v / 100).toFixed(2)),
+            backgroundColor: "#10B981",
+            borderRadius: 6
+          }
+        ]
+      },
+      options: { responsive: true, scales: { y: { beginAtZero: true } } }
+    });
+  }
+
+  const catCtx = document.getElementById("adminCategoryChart");
+  if (catCtx && typeof Chart !== "undefined") {
+    new Chart(catCtx, {
+      type: "doughnut",
+      data: {
+        labels: {{ cat_labels|tojson }},
+        datasets: [{
+          data: {{ cat_weights|tojson }},
+          backgroundColor: ["#15803D", "#10B981", "#14532D", "#0EA5E9", "#F59E0B", "#6366F1", "#EC4899", "#64748B"]
+        }]
+      },
+      options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+    });
+  }
+});
+</script>
+{% endblock %}

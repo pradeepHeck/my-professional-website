@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 176" fill="none" role="img" aria-label="cardboard">
+  <rect width="200" height="176" rx="20" fill="#FEF3C7"/>
+  <path d="M52 62 L100 40 L148 62 V116 L100 138 L52 116 Z" fill="#FDE68A" stroke="#B45309" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M52 62 L100 84 L148 62" stroke="#B45309" stroke-width="4" fill="none"/>
+      <line x1="100" y1="84" x2="100" y2="138" stroke="#B45309" stroke-width="4"/>
+      <path d="M74 51 L122 73" stroke="#92400E" stroke-width="4" stroke-dasharray="6 4"/>
+</svg>

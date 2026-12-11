@@ -1,0 +1,120 @@
+{% extends "admin/layout.html" %}
+{% block title %}Manage Payments — {{ site_settings.business_name }}{% endblock %}
+{% block page_heading %}Manage Customer Payments{% endblock %}
+
+{% block admin_content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="sk-stat-card d-flex align-items-center gap-3">
+      <div class="sk-icon-box bg-primary text-white"><i class="bi bi-check-circle"></i></div>
+      <div>
+        <div class="text-muted small">Total Settled Payouts</div>
+        <div class="h4 fw-bold mb-0 text-primary">{{ format_inr(total_paid) }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="sk-stat-card d-flex align-items-center gap-3">
+      <div class="sk-icon-box bg-warning-subtle text-warning-emphasis"><i class="bi bi-hourglass"></i></div>
+      <div>
+        <div class="text-muted small">Pending Payment Settlements</div>
+        <div class="h4 fw-bold mb-0">{{ format_inr(total_pending) }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="sk-card p-4">
+      <h2 class="h6 fw-bold mb-3">Record / Update Payment</h2>
+      <form method="post" action="{{ url_for('admin.payments') }}" data-loading-submit novalidate>
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+          {{ form.pickup_request_id.label(class="form-label fw-semibold small") }}
+          {{ form.pickup_request_id(class="form-select") }}
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            {{ form.amount.label(class="form-label fw-semibold small") }}
+            {{ form.amount(class="form-control" + (" is-invalid" if form.amount.errors else ""), placeholder="0.00") }}
+            {% for err in form.amount.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="col-6">
+            {{ form.payment_method.label(class="form-label fw-semibold small") }}
+            {{ form.payment_method(class="form-select") }}
+          </div>
+        </div>
+        <div class="mb-3">
+          {{ form.payment_status.label(class="form-label fw-semibold small") }}
+          {{ form.payment_status(class="form-select") }}
+        </div>
+        <div class="mb-3">
+          {{ form.transaction_reference.label(class="form-label fw-semibold small") }}
+          {{ form.transaction_reference(class="form-control", placeholder="e.g., UPI-SK-100234 or Receipt #") }}
+        </div>
+        <div class="mb-3">
+          {{ form.notes.label(class="form-label fw-semibold small") }}
+          {{ form.notes(rows="2", class="form-control") }}
+        </div>
+        <button type="submit" class="btn btn-primary w-100 fw-semibold">Save Payment Record</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="sk-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Payment History</h2>
+        <form method="get" class="d-flex gap-2">
+          <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="">All Payment Statuses</option>
+            <option value="Paid" {% if status_filter == 'Paid' %}selected{% endif %}>Paid</option>
+            <option value="Pending" {% if status_filter == 'Pending' %}selected{% endif %}>Pending</option>
+            <option value="Failed" {% if status_filter == 'Failed' %}selected{% endif %}>Failed</option>
+          </select>
+        </form>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+          <thead class="table-light">
+            <tr>
+              <th>Booking</th>
+              <th>Customer</th>
+              <th>Amount</th>
+              <th>Method</th>
+              <th>Reference</th>
+              <th>Status</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in payments %}
+              <tr>
+                <td>
+                  <a href="{{ url_for('admin.request_detail', req_id=p.pickup_request.id) }}" class="fw-bold text-decoration-none">
+                    {{ p.pickup_request.booking_id }}
+                  </a>
+                </td>
+                <td>{{ p.pickup_request.customer_name }}</td>
+                <td class="fw-bold text-primary">{{ format_inr(p.amount) }}</td>
+                <td>{{ p.payment_method }}</td>
+                <td class="text-muted">{{ p.transaction_reference or '—' }}</td>
+                <td>
+                  <span class="badge {{ 'bg-success-subtle text-success-emphasis' if p.payment_status == 'Paid' else 'bg-warning-subtle text-warning-emphasis' }}">
+                    {{ p.payment_status }}
+                  </span>
+                </td>
+                <td>{{ (p.paid_at or p.created_at).strftime('%d %b %Y') }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="7" class="text-center py-4 text-muted">No payment records found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

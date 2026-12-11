@@ -1,0 +1,79 @@
+{% extends "customer/layout.html" %}
+{% block title %}My Pickup Requests — {{ site_settings.business_name }}{% endblock %}
+{% block page_heading %}My Pickup Requests{% endblock %}
+
+{% block customer_content %}
+<div class="sk-card p-4">
+  <form method="get" class="row g-2 align-items-center mb-4">
+    <div class="col-md-5">
+      <input type="text" name="q" value="{{ search }}" class="form-control" placeholder="Search Booking ID, category, or area...">
+    </div>
+    <div class="col-md-4">
+      <select name="status" class="form-select">
+        <option value="">All Statuses</option>
+        {% for st in pipeline_steps + ['Cancelled'] %}
+          <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-primary flex-grow-1">Filter</button>
+      <a href="{{ url_for('customer.requests_list') }}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+
+  {% if bookings %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light small">
+          <tr>
+            <th>Booking ID</th>
+            <th>Scrap Material</th>
+            <th>Est. / Verified Weight</th>
+            <th>Pickup Date &amp; Slot</th>
+            <th>Estimated / Final</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="small">
+          {% for b in bookings %}
+            <tr>
+              <td class="fw-bold">{{ b.booking_id }}</td>
+              <td>{{ b.category.name }}</td>
+              <td>
+                {{ b.estimated_weight }} kg
+                {% if b.verified_weight is not none %}
+                  <div class="text-primary fw-semibold">Verified: {{ b.verified_weight }} kg</div>
+                {% endif %}
+              </td>
+              <td>
+                <div>{{ b.effective_pickup_date.strftime('%d %b %Y') }}</div>
+                <small class="text-muted">{{ b.effective_time_slot }}</small>
+              </td>
+              <td>
+                <div>{{ format_inr(b.estimated_price) }}</div>
+                {% if b.final_price is not none %}
+                  <strong class="text-primary">Final: {{ format_inr(b.final_price) }}</strong>
+                {% endif %}
+              </td>
+              <td><span class="badge rounded-pill {{ status_badge_class(b.status) }}">{{ b.status }}</span></td>
+              <td class="text-end">
+                <a href="{{ url_for('customer.track_pickup_detail', booking_id=b.booking_id) }}" class="btn btn-sm btn-outline-primary">
+                  Track Details
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-inbox fs-1"></i>
+      <h3 class="h6 mt-2">No pickup requests match your filter</h3>
+      <a href="{{ url_for('customer.sell_scrap') }}" class="btn btn-primary btn-sm mt-2">Book Your First Pickup</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

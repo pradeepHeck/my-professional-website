@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Admin Panel — {{ site_settings.business_name }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/css/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-icons/font/bootstrap-icons.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="sk-panel-wrapper">
+  <!-- Admin Sidebar -->
+  <aside class="sk-sidebar sk-sidebar-admin p-3">
+    <a href="{{ url_for('admin.dashboard') }}" class="d-flex align-items-center gap-2 text-white text-decoration-none px-2 py-2 mb-3">
+      <span class="sk-brand-mark"><i class="bi bi-shield-check"></i></span>
+      <div>
+        <div class="fw-bold lh-1">{{ site_settings.business_name }}</div>
+        <small class="text-secondary" style="font-size: 0.72rem;">Admin Control Center</small>
+      </div>
+    </a>
+
+    <nav class="d-flex flex-column gap-1 flex-grow-1">
+      <a class="sk-sidebar-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}" href="{{ url_for('admin.dashboard') }}">
+        <i class="bi bi-speedometer2"></i>Admin Dashboard
+      </a>
+      <a class="sk-sidebar-link {% if request.endpoint in ['admin.requests_list', 'admin.request_detail'] %}active{% endif %}" href="{{ url_for('admin.requests_list') }}">
+        <i class="bi bi-truck"></i>Manage Pickup Requests
+      </a>
+      <a class="sk-sidebar-link {% if request.endpoint == 'admin.scheduling' %}active{% endif %}" href="{{ url_for('admin.scheduling') }}">
+        <i class="bi bi-calendar-week"></i>Pickup Scheduling
+      </a>
+      <a class="sk-sidebar-link {% if request.endpoint in ['admin.customers', 'admin.customer_detail'] %}active{% endif %}" href="{{ url_for('admin.customers') }}">
+        <i class="bi bi-people"></i>Manage Customers
+      </a>
+      <a class="sk-sidebar-link {% if request.endpoint == 'admin.categories' %}active{% endif %}" href="{{ url_for('admin.categories') }}">
+        <i class="bi bi-tags"></i>Scrap Categories
+      </a>
+      <a class="sk-sidebar-link {% if request.endpoint == 'admin.prices' %}active{% endif %}" href="{{ url_for('admin.prices') }}">
+        <i class="bi bi-currency-rupee"></i>Scrap Prices
+      </a>
+      <a class="sk-sidebar-link {% if request.endpoint == 'admin.payments' %}active{% endif %}" href="{{ url_for('admin.payments') }}">
+        <i class="bi bi-credit-card"></i>Manage Payments
+      </a>
+      <a class="sk-sidebar-link {% if request.endpoint == 'admin.reviews' %}active{% endif %}" href="{{ url_for('admin.reviews') }}">
+        <i class="bi bi-star"></i>Manage Reviews
+      </a>
+      <a class="sk-sidebar-link {% if request.endpoint == 'admin.messages' %}active{% endif %}" href="{{ url_for('admin.messages') }}">
+        <i class="bi bi-chat-left-text"></i>Contact Messages
+      </a>
+      <a class="sk-sidebar-link {% if request.endpoint == 'admin.reports' %}active{% endif %}" href="{{ url_for('admin.reports') }}">
+        <i class="bi bi-bar-chart-line"></i>Reports &amp; Analytics
+      </a>
+      <a class="sk-sidebar-link {% if request.endpoint == 'admin.profile' %}active{% endif %}" href="{{ url_for('admin.profile') }}">
+        <i class="bi bi-person-badge"></i>Admin Profile
+      </a>
+      <a class="sk-sidebar-link {% if request.endpoint == 'admin.settings' %}active{% endif %}" href="{{ url_for('admin.settings') }}">
+        <i class="bi bi-gear"></i>Website Settings
+      </a>
+    </nav>
+
+    <div class="pt-3 border-top border-secondary border-opacity-25 d-flex flex-column gap-2">
+      <a href="{{ url_for('main.home') }}" class="btn btn-outline-light btn-sm w-100">
+        <i class="bi bi-globe me-1"></i>View Live Website
+      </a>
+      <a href="{{ url_for('auth.logout') }}" class="btn btn-danger btn-sm w-100">
+        <i class="bi bi-box-arrow-right me-1"></i>Sign Out
+      </a>
+    </div>
+  </aside>
+
+  <!-- Mobile Offcanvas Menu -->
+  <div class="offcanvas offcanvas-start bg-dark text-white" tabindex="-1" id="adminMobileMenu">
+    <div class="offcanvas-header border-bottom border-secondary border-opacity-25">
+      <h5 class="offcanvas-title fw-bold">{{ site_settings.business_name }} Admin</h5>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column gap-1">
+      <a class="btn btn-dark text-start" href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+      <a class="btn btn-dark text-start" href="{{ url_for('admin.requests_list') }}">Pickup Requests</a>
+      <a class="btn btn-dark text-start" href="{{ url_for('admin.scheduling') }}">Scheduling</a>
+      <a class="btn btn-dark text-start" href="{{ url_for('admin.customers') }}">Customers</a>
+      <a class="btn btn-dark text-start" href="{{ url_for('admin.categories') }}">Scrap Categories</a>
+      <a class="btn btn-dark text-start" href="{{ url_for('admin.prices') }}">Scrap Prices</a>
+      <a class="btn btn-dark text-start" href="{{ url_for('admin.payments') }}">Payments</a>
+      <a class="btn btn-dark text-start" href="{{ url_for('admin.reviews') }}">Reviews</a>
+      <a class="btn btn-dark text-start" href="{{ url_for('admin.messages') }}">Contact Messages</a>
+      <a class="btn btn-dark text-start" href="{{ url_for('admin.reports') }}">Reports &amp; Analytics</a>
+      <a class="btn btn-dark text-start" href="{{ url_for('admin.profile') }}">Admin Profile</a>
+      <a class="btn btn-dark text-start" href="{{ url_for('admin.settings') }}">Website Settings</a>
+      <hr class="border-secondary">
+      <a class="btn btn-danger" href="{{ url_for('auth.logout') }}">Sign Out</a>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="sk-panel-main">
+    <header class="sk-panel-topbar d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#adminMobileMenu">
+          <i class="bi bi-list"></i>
+        </button>
+        <h1 class="h5 fw-bold mb-0">{% block page_heading %}Admin Dashboard{% endblock %}</h1>
+      </div>
+      <div class="d-flex align-items-center gap-3 small">
+        <a href="{{ url_for('admin.reports') }}" class="btn btn-sm btn-outline-primary d-none d-sm-inline-flex">
+          <i class="bi bi-file-earmark-spreadsheet me-1"></i>Reports
+        </a>
+        <div class="text-end">
+          <div class="fw-semibold">{{ current_user.name }}</div>
+          <div class="text-muted" style="font-size: 0.74rem;">{{ current_user.role }}</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="p-3 p-md-4 flex-grow-1">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category if category != 'message' else 'info' }} alert-dismissible fade show shadow-sm" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% block admin_content %}{% endblock %}
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/chartjs/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts_extra %}{% endblock %}
+</body>
+</html>

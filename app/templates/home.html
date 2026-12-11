@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+{% block title %}{{ site_settings.business_name }} — {{ site_settings.tagline }}{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="sk-hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="sk-hero-badge mb-3">
+          <i class="bi bi-geo-alt-fill text-primary"></i>
+          Serving Mumbai, Maharashtra &bull; Transparent Digital Weighing
+        </span>
+        <h1 class="display-5 fw-bold mb-3" style="letter-spacing: -0.03em;">
+          {{ _t('tagline') }}
+        </h1>
+        <p class="lead text-muted mb-4">
+          {{ _t('hero_subtitle') }}
+        </p>
+        <div class="d-flex flex-wrap gap-3 mb-4">
+          <a href="{{ url_for('main.schedule_pickup') }}" class="btn btn-primary btn-lg px-4 fw-semibold">
+            <i class="bi bi-truck me-2"></i>{{ _t('sell_scrap_now') }}
+          </a>
+          <a href="{{ url_for('main.prices') }}" class="btn btn-outline-primary btn-lg px-4 fw-semibold">
+            <i class="bi bi-currency-rupee me-1"></i>{{ _t('explore_prices') }}
+          </a>
+        </div>
+        <div class="d-flex flex-wrap gap-4 small text-muted pt-2">
+          <span><i class="bi bi-check-circle-fill text-primary me-1"></i>ISO-Calibrated Digital Scales</span>
+          <span><i class="bi bi-check-circle-fill text-primary me-1"></i>Instant UPI &amp; Cash Payout</span>
+          <span><i class="bi bi-check-circle-fill text-primary me-1"></i>Free Doorstep Pickup</span>
+        </div>
+      </div>
+      <div class="col-lg-6 text-center">
+        <img src="{{ url_for('static', filename='images/hero-recycling.svg') }}"
+             alt="ScrapKart Doorstep Scrap Pickup Illustration"
+             class="img-fluid rounded-4 shadow-sm" style="max-height: 410px;">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Trust Indicators Strip -->
+<section class="sk-trust-strip py-4">
+  <div class="container">
+    <div class="row g-3 text-center">
+      <div class="col-6 col-md-3">
+        <div class="fw-bold fs-4 text-primary">20+ Areas</div>
+        <div class="small text-muted">Across Mumbai &amp; Suburbs</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="fw-bold fs-4 text-primary">100% Digital</div>
+        <div class="small text-muted">Tamper-Proof Weighing Scales</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="fw-bold fs-4 text-primary">Instant ₹</div>
+        <div class="small text-muted">UPI, Bank Transfer &amp; Cash</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="fw-bold fs-4 text-primary">{{ total_pickups }}+ Pickups</div>
+        <div class="small text-muted">Tracked End-to-End</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Popular Scrap Categories -->
+<section class="sk-section">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div>
+        <span class="text-primary fw-semibold small text-uppercase">Popular Materials</span>
+        <h2 class="sk-section-title h2 mt-1 mb-1">Popular Scrap Categories</h2>
+        <p class="sk-section-subtitle mb-0">
+          Transparent sample per-kg rates across household, office, and metal scrap.
+        </p>
+      </div>
+      <a href="{{ url_for('main.categories') }}" class="btn btn-outline-primary">
+        View All {{ all_categories|length }} Categories <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    <div class="row g-4">
+      {% for cat in popular_categories %}
+        <div class="col-sm-6 col-lg-3">
+          <div class="sk-card sk-card-hover p-3 h-100 d-flex flex-column">
+            <img src="{{ url_for('static', filename=cat.image_path or 'images/categories/default.svg') }}"
+                 alt="{{ cat.name }}" class="sk-category-img mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h3 class="h6 fw-bold mb-0">{{ cat.name }}</h3>
+              <span class="sk-price-pill">₹{{ '%.0f'|format(cat.current_price) }}/{{ cat.unit }}</span>
+            </div>
+            <p class="small text-muted flex-grow-1 mb-3">{{ cat.description[:95] }}{% if cat.description|length > 95 %}...{% endif %}</p>
+            <a href="{{ url_for('main.schedule_pickup', category_id=cat.id) }}"
+               class="btn btn-outline-primary btn-sm w-100 fw-semibold">
+              Sell Now
+            </a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="sk-section bg-white border-top border-bottom">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="text-primary fw-semibold small text-uppercase">Simple 4-Step Process</span>
+      <h2 class="sk-section-title h2 mt-1">How ScrapKart Works</h2>
+      <p class="sk-section-subtitle mx-auto">From quick online estimate to instant payment at your doorstep in Mumbai.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="sk-card p-4 h-100">
+          <div class="sk-icon-box mb-3"><i class="bi bi-calculator"></i></div>
+          <h3 class="h5 fw-bold">1. Estimate Value</h3>
+          <p class="small text-muted mb-0">Check live scrap prices and use our instant calculator to estimate your payout.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="sk-card p-4 h-100">
+          <div class="sk-icon-box mb-3"><i class="bi bi-calendar2-check"></i></div>
+          <h3 class="h5 fw-bold">2. Book Pickup Slot</h3>
+          <p class="small text-muted mb-0">Choose your Mumbai area, upload scrap photos, and pick a convenient time slot.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="sk-card p-4 h-100">
+          <div class="sk-icon-box mb-3"><i class="bi bi-speedometer"></i></div>
+          <h3 class="h5 fw-bold">3. Digital Weighing</h3>
+          <p class="small text-muted mb-0">Our verified executive arrives on time and weighs materials on a digital scale.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="sk-card p-4 h-100">
+          <div class="sk-icon-box mb-3"><i class="bi bi-cash-coin"></i></div>
+          <h3 class="h5 fw-bold">4. Instant Payout</h3>
+          <p class="small text-muted mb-0">Approve the final weight &amp; price and receive instant payment via UPI, bank transfer, or cash.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Why Choose ScrapKart & Our Services -->
+<section class="sk-section">
+  <div class="container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-6">
+        <span class="text-primary fw-semibold small text-uppercase">Why Choose ScrapKart?</span>
+        <h2 class="sk-section-title h2 mt-1 mb-3">Fair Pricing, Verified Collectors &amp; Responsible Recycling</h2>
+        <p class="text-muted mb-4">
+          No haggling or inaccurate spring scales. Every kilogram picked up in Mumbai is weighed digitally and routed to authorized recycling partners.
+        </p>
+        <div class="d-flex flex-column gap-3">
+          <div class="d-flex gap-3">
+            <div class="sk-icon-box"><i class="bi bi-shield-check"></i></div>
+            <div>
+              <h4 class="h6 fw-bold mb-1">Verified &amp; Uniformed Staff</h4>
+              <p class="small text-muted mb-0">Track assigned pickup executive details and real-time status from Pending to Payment Completed.</p>
+            </div>
+          </div>
+          <div class="d-flex gap-3">
+            <div class="sk-icon-box"><i class="bi bi-graph-up-arrow"></i></div>
+            <div>
+              <h4 class="h6 fw-bold mb-1">Transparent Sample Rates</h4>
+              <p class="small text-muted mb-0">Always know current benchmark rates before booking, with full weight and receipt history in your dashboard.</p>
+            </div>
+          </div>
+          <div class="d-flex gap-3">
+            <div class="sk-icon-box"><i class="bi bi-globe-central-south-asia"></i></div>
+            <div>
+              <h4 class="h6 fw-bold mb-1">Eco-Conscious Processing</h4>
+              <p class="small text-muted mb-0">Paper, metal, plastic, and e-waste are sorted carefully to minimize landfill waste across Maharashtra.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="sk-card p-4 bg-white">
+          <span class="text-primary fw-semibold small text-uppercase">Our Services</span>
+          <h3 class="h4 fw-bold mt-1 mb-3">Tailored Pickup Plans</h3>
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <div class="p-3 rounded-3 bg-light border h-100">
+                <i class="bi bi-house-door text-primary fs-4"></i>
+                <h5 class="h6 fw-bold mt-2 mb-1">Household Scrap</h5>
+                <p class="small text-muted mb-0">Newspapers, cartons, bottles, old utensils, and broken electronics.</p>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="p-3 rounded-3 bg-light border h-100">
+                <i class="bi bi-building text-primary fs-4"></i>
+                <h5 class="h6 fw-bold mt-2 mb-1">Offices &amp; IT Parks</h5>
+                <p class="small text-muted mb-0">Old office paper, IT e-waste, printers, cables, and metal fixtures.</p>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="p-3 rounded-3 bg-light border h-100">
+                <i class="bi bi-shop text-primary fs-4"></i>
+                <h5 class="h6 fw-bold mt-2 mb-1">Shops &amp; Retail</h5>
+                <p class="small text-muted mb-0">Scheduled clearing of corrugated boxes, packaging plastic, and racks.</p>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="p-3 rounded-3 bg-light border h-100">
+                <i class="bi bi-buildings text-primary fs-4"></i>
+                <h5 class="h6 fw-bold mt-2 mb-1">Housing Societies</h5>
+                <p class="small text-muted mb-0">Weekend community e-waste and paper collection drives across Mumbai.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Customer Testimonials -->
+{% if reviews %}
+<section class="sk-section bg-white border-top border-bottom">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="text-primary fw-semibold small text-uppercase">Customer Stories</span>
+      <h2 class="sk-section-title h2 mt-1">Trusted by Mumbai Households &amp; Businesses</h2>
+    </div>
+    <div class="row g-4">
+      {% for rev in reviews %}
+        <div class="col-md-6 col-lg-3">
+          <div class="sk-card p-4 h-100 d-flex flex-column">
+            <div class="text-warning mb-2">
+              {% for _ in range(rev.rating) %}<i class="bi bi-star-fill"></i>{% endfor %}
+            </div>
+            <p class="small text-muted flex-grow-1">"{{ rev.comment }}"</p>
+            <div class="pt-2 border-top">
+              <div class="fw-bold small">{{ rev.reviewer_name }}</div>
+              <div class="text-muted" style="font-size: 0.78rem;">{{ rev.area or 'Mumbai' }}</div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- FAQ Preview -->
+<section class="sk-section">
+  <div class="container">
+    <div class="row g-4 align-items-start">
+      <div class="col-lg-5">
+        <span class="text-primary fw-semibold small text-uppercase">Questions Answered</span>
+        <h2 class="sk-section-title h2 mt-1 mb-3">Frequently Asked Questions</h2>
+        <p class="text-muted mb-4">Everything you need to know about booking, weighing, and getting paid in Mumbai.</p>
+        <a href="{{ url_for('main.faq') }}" class="btn btn-outline-primary">View All FAQs</a>
+      </div>
+      <div class="col-lg-7">
+        <div class="accordion" id="homeFaqAccordion">
+          {% for item in faqs %}
+            <div class="accordion-item sk-card mb-2 overflow-hidden">
+              <h3 class="accordion-header">
+                <button class="accordion-button {% if not loop.first %}collapsed{% endif %} fw-semibold"
+                        type="button" data-bs-toggle="collapse" data-bs-target="#faqHome{{ loop.index }}">
+                  {{ item.q }}
+                </button>
+              </h3>
+              <div id="faqHome{{ loop.index }}"
+                   class="accordion-collapse collapse {% if loop.first %}show{% endif %}"
+                   data-bs-parent="#homeFaqAccordion">
+                <div class="accordion-body small text-muted">{{ item.a }}</div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Strong Call To Action -->
+<section class="py-5 bg-primary text-white">
+  <div class="container text-center py-2">
+    <h2 class="h2 fw-bold mb-2">Ready to Turn Your Scrap Into Cash?</h2>
+    <p class="opacity-75 mb-4 mx-auto" style="max-width: 600px;">
+      Calculate your estimated payout in seconds or schedule a doorstep pickup anywhere in Mumbai today.
+    </p>
+    <div class="d-flex flex-wrap justify-content-center gap-3">
+      <a href="{{ url_for('main.schedule_pickup') }}" class="btn btn-light text-primary fw-bold btn-lg px-4">
+        Schedule Scrap Pickup
+      </a>
+      <a href="{{ url_for('main.calculator') }}" class="btn btn-outline-light btn-lg px-4">
+        Open Price Calculator
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy — {{ site_settings.business_name }}{% endblock %}
+
+{% block content %}
+<section class="sk-section py-5">
+  <div class="container" style="max-width: 860px;">
+    <div class="sk-card p-4 p-md-5">
+      <h1 class="h2 fw-bold mb-2">Privacy Policy</h1>
+      <p class="text-muted small mb-4">Effective Date: December 2026 &bull; {{ site_settings.business_name }} ({{ site_settings.service_city }})</p>
+
+      <h2 class="h5 fw-bold mt-4">1. Information We Collect</h2>
+      <p class="small text-muted">
+        When you create an account, estimate prices, or schedule a scrap pickup, we collect your name, email address, mobile number, Mumbai pickup address, pincode, optional scrap photographs, and booking instructions.
+      </p>
+
+      <h2 class="h5 fw-bold mt-4">2. How We Use Your Data</h2>
+      <p class="small text-muted">
+        We use your contact and location details solely to coordinate doorstep scrap collection, verify weights, process payments, send status notifications, and respond to customer support requests.
+      </p>
+
+      <h2 class="h5 fw-bold mt-4">3. Security &amp; Password Protection</h2>
+      <p class="small text-muted">
+        Account passwords are stored strictly as cryptographic salted hashes. Uploaded pickup images are validated for file format and size and restricted to pickup processing staff.
+      </p>
+
+      <h2 class="h5 fw-bold mt-4">4. Contact Regarding Privacy</h2>
+      <p class="small text-muted mb-0">
+        For questions about updating or removing your customer information, contact us at <strong>{{ site_settings.business_email }}</strong>.
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

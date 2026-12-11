@@ -1,0 +1,163 @@
+{% macro render_tracking_card(booking, pipeline_steps, status_badge_class, format_inr) %}
+<div class="sk-card p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+      <span class="text-muted small d-block">Booking ID</span>
+      <h2 class="h4 fw-bold mb-1">{{ booking.booking_id }}</h2>
+      <span class="text-muted small">
+        Booked on {{ booking.created_at.strftime('%d %b %Y, %I:%M %p') }}
+      </span>
+    </div>
+    <div class="text-md-end">
+      <span class="badge rounded-pill px-3 py-2 fs-6 {{ status_badge_class(booking.status) }}">
+        {{ booking.status }}
+      </span>
+      <div class="small text-muted mt-2">
+        Payment Status:
+        <span class="fw-semibold text-dark">{{ booking.payment_status_label }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9-Status Progress Pipeline -->
+  {% if booking.status == 'Cancelled' %}
+    <div class="alert alert-danger d-flex align-items-center gap-2 mb-4">
+      <i class="bi bi-x-circle-fill fs-5"></i>
+      <div>This pickup request was <strong>Cancelled</strong>. Check the status timeline below for remarks.</div>
+    </div>
+  {% else %}
+    {% set current_idx = pipeline_steps.index(booking.status) if booking.status in pipeline_steps else 0 %}
+    <ul class="sk-pipeline mb-4">
+      {% for step in pipeline_steps %}
+        {% set step_idx = loop.index0 %}
+        <li class="sk-pipeline-step {% if step_idx < current_idx %}done{% elif step_idx == current_idx %}current{% endif %}">
+          <div class="mb-1">
+            {% if step_idx < current_idx %}
+              <i class="bi bi-check-circle-fill"></i>
+            {% elif step_idx == current_idx %}
+              <i class="bi bi-dot fs-5"></i>
+            {% else %}
+              <i class="bi bi-circle"></i>
+            {% endif %}
+          </div>
+          <div>{{ step }}</div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <!-- Key Metrics Grid -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="p-3 rounded-3 bg-light border">
+        <div class="text-muted small">Scrap Category</div>
+        <div class="fw-bold">{{ booking.category.name }}</div>
+        <small class="text-muted">@ ₹{{ '%.2f'|format(booking.rate_per_kg_snapshot) }}/kg</small>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="p-3 rounded-3 bg-light border">
+        <div class="text-muted small">Weight (Est. / Verified)</div>
+        <div class="fw-bold">
+          {{ booking.estimated_weight }} kg
+          {% if booking.verified_weight is not none %}
+            <span class="text-primary">/ {{ booking.verified_weight }} kg</span>
+          {% endif %}
+        </div>
+        <small class="text-muted">Digital weighing on-site</small>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="p-3 rounded-3 bg-light border">
+        <div class="text-muted small">Estimated / Final Price</div>
+        <div class="fw-bold text-primary">
+          {{ format_inr(booking.estimated_price) }}
+          {% if booking.final_price is not none %}
+            <span class="text-dark"> &rarr; {{ format_inr(booking.final_price) }}</span>
+          {% endif %}
+        </div>
+        <small class="text-muted">
+          {% if booking.final_price is not none %}Finalized{% else %}Pending inspection{% endif %}
+        </small>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="p-3 rounded-3 bg-light border">
+        <div class="text-muted small">Pickup Schedule</div>
+        <div class="fw-bold">{{ booking.effective_pickup_date.strftime('%d %b %Y') }}</div>
+        <small class="text-muted">{{ booking.effective_time_slot }}</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Address & Collector Info -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">
+      <div class="p-3 border rounded-3 h-100">
+        <h6 class="fw-bold mb-2"><i class="bi bi-geo-alt text-primary me-1"></i>Pickup Address</h6>
+        <p class="mb-1 small fw-semibold">{{ booking.customer_name }} ({{ booking.mobile }})</p>
+        <p class="mb-1 small text-muted">{{ booking.pickup_address }}</p>
+        <span class="badge bg-light text-dark border">{{ booking.area }}, Mumbai — {{ booking.pincode }}</span>
+        {% if booking.instructions %}
+          <div class="mt-2 small text-muted"><strong>Instructions:</strong> {{ booking.instructions }}</div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="p-3 border rounded-3 h-100">
+        <h6 class="fw-bold mb-2"><i class="bi bi-truck text-primary me-1"></i>Executive &amp; Payment Info</h6>
+        {% if booking.assigned_collector_name %}
+          <p class="mb-1 small"><strong>Assigned Executive:</strong> {{ booking.assigned_collector_name }}
+            {% if booking.assigned_collector_phone %}({{ booking.assigned_collector_phone }}){% endif %}
+          </p>
+        {% else %}
+          <p class="mb-1 small text-muted">Pickup executive will be assigned shortly.</p>
+        {% endif %}
+        {% if booking.payment %}
+          <p class="mb-1 small">
+            <strong>Payment:</strong> {{ format_inr(booking.payment.amount) }} via {{ booking.payment.payment_method }}
+            <span class="badge bg-success-subtle text-success-emphasis ms-1">{{ booking.payment.payment_status }}</span>
+          </p>
+          {% if booking.payment.transaction_reference %}
+            <p class="mb-0 small text-muted"><strong>Ref:</strong> {{ booking.payment.transaction_reference }}</p>
+          {% endif %}
+        {% else %}
+          <p class="mb-0 small text-muted">Payment is processed immediately after weight verification.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Uploaded Images -->
+  {% if booking.images %}
+    <div class="mb-4">
+      <h6 class="fw-bold mb-2"><i class="bi bi-images text-primary me-1"></i>Uploaded Scrap Photos</h6>
+      <div class="d-flex flex-wrap gap-2">
+        {% for img in booking.images %}
+          <a href="{{ url_for('static', filename=img.file_path) }}" target="_blank" class="sk-upload-preview-item d-block">
+            <img src="{{ url_for('static', filename=img.file_path) }}" alt="{{ img.original_filename }}">
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Status History Timeline -->
+  <div>
+    <h6 class="fw-bold mb-3"><i class="bi bi-clock-history text-primary me-1"></i>Status History</h6>
+    <div class="sk-timeline">
+      {% for entry in booking.status_history %}
+        <div class="sk-timeline-item">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span class="fw-semibold">{{ entry.status }}</span>
+            <small class="text-muted">{{ entry.created_at.strftime('%d %b %Y, %I:%M %p') }}</small>
+          </div>
+          {% if entry.remarks %}
+            <div class="small text-muted">{{ entry.remarks }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endmacro %}

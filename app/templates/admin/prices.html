@@ -1,0 +1,97 @@
+{% extends "admin/layout.html" %}
+{% block title %}Manage Scrap Prices — {{ site_settings.business_name }}{% endblock %}
+{% block page_heading %}Manage Scrap Prices{% endblock %}
+
+{% block admin_content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="sk-card p-4">
+      <h2 class="h6 fw-bold mb-3">Update Per-KG Sample Rate</h2>
+      <form method="post" action="{{ url_for('admin.prices') }}" data-loading-submit novalidate>
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+          {{ form.category_id.label(class="form-label fw-semibold small") }}
+          {{ form.category_id(class="form-select") }}
+        </div>
+        <div class="mb-3">
+          {{ form.price_per_kg.label(class="form-label fw-semibold small") }}
+          {{ form.price_per_kg(class="form-control" + (" is-invalid" if form.price_per_kg.errors else ""), placeholder="e.g., 16.00") }}
+          {% for err in form.price_per_kg.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="mb-3">
+          {{ form.min_weight_kg.label(class="form-label fw-semibold small") }}
+          {{ form.min_weight_kg(class="form-control") }}
+        </div>
+        <div class="mb-3">
+          {{ form.notes.label(class="form-label fw-semibold small") }}
+          {{ form.notes(class="form-control", placeholder="e.g., Mumbai weekly market adjustment") }}
+        </div>
+        <button type="submit" class="btn btn-primary w-100 fw-semibold">Update Rate</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="sk-card p-4 mb-4">
+      <h2 class="h6 fw-bold mb-3">Current Active Rates</h2>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+          <thead class="table-light">
+            <tr>
+              <th>Category</th>
+              <th>Current Rate</th>
+              <th>Min Weight</th>
+              <th>Status</th>
+              <th>Effective Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for cat in categories %}
+              {% set p = cat.active_price_record %}
+              <tr>
+                <td class="fw-bold">{{ cat.name }}</td>
+                <td class="fw-bold text-primary">₹{{ '%.2f'|format(cat.current_price) }}/{{ cat.unit }}</td>
+                <td>{{ p.min_weight_kg if p else '1.00' }} kg</td>
+                <td>
+                  <span class="badge {{ 'bg-success-subtle text-success-emphasis' if cat.is_active else 'bg-secondary-subtle text-secondary' }}">
+                    {{ 'Active' if cat.is_active else 'Inactive' }}
+                  </span>
+                </td>
+                <td>{{ p.effective_date.strftime('%d %b %Y') if p else '—' }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="sk-card p-4">
+      <h2 class="h6 fw-bold mb-3">Recent Rate Change History</h2>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0 small">
+          <thead class="table-light">
+            <tr>
+              <th>Date</th>
+              <th>Category</th>
+              <th>Rate</th>
+              <th>Note</th>
+              <th>Active?</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for pr in price_history %}
+              <tr>
+                <td>{{ pr.created_at.strftime('%d %b %Y %H:%M') }}</td>
+                <td class="fw-semibold">{{ pr.category.name }}</td>
+                <td>₹{{ '%.2f'|format(pr.price_per_kg) }}/kg</td>
+                <td class="text-muted">{{ pr.notes or '—' }}</td>
+                <td>{{ 'Current' if pr.is_active else 'Historical' }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

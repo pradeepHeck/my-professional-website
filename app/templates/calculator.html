@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Scrap Price Calculator — {{ site_settings.business_name }}{% endblock %}
+
+{% block content %}
+<section class="bg-white border-bottom py-4">
+  <div class="container">
+    <h1 class="h2 fw-bold mb-1">Scrap Price Calculator</h1>
+    <p class="text-muted mb-0">Instantly estimate what your scrap materials are worth in Indian Rupees (₹).</p>
+  </div>
+</section>
+
+<section class="sk-section py-5" id="scrap-calculator-app">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="sk-card p-4 mb-4">
+          <h2 class="h5 fw-bold mb-3"><i class="bi bi-calculator text-primary me-2"></i>Calculate Estimated Value</h2>
+
+          <div class="mb-3">
+            <label for="calc-category" class="form-label fw-semibold">Select Scrap Category</label>
+            <select id="calc-category" class="form-select form-select-lg">
+              {% for cat in categories %}
+                <option value="{{ cat.id }}"
+                        data-name="{{ cat.name }}"
+                        data-price="{{ '%.2f'|format(cat.current_price) }}"
+                        {% if selected_cat_id == cat.id %}selected{% endif %}>
+                  {{ cat.name }} — ₹{{ '%.2f'|format(cat.current_price) }}/{{ cat.unit }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-4">
+            <label for="calc-weight" class="form-label fw-semibold">Estimated Weight (kg)</label>
+            <div class="input-group input-group-lg">
+              <input type="number" id="calc-weight" class="form-control" min="0" step="0.5" value="{{ initial_weight }}">
+              <span class="input-group-text">kg</span>
+            </div>
+            <div class="form-text">Example: 20 kg Newspaper at ₹15/kg = ₹300.00</div>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2">
+            <a id="calc-book-link" href="{{ url_for('main.schedule_pickup') }}"
+               data-base-url="{{ url_for('main.schedule_pickup') }}"
+               class="btn btn-primary btn-lg fw-semibold">
+              <i class="bi bi-truck me-2"></i>Book Pickup With This Estimate
+            </a>
+            <button type="button" id="calc-add-item" class="btn btn-outline-primary btn-lg">
+              <i class="bi bi-plus-circle me-1"></i>Add to Basket List
+            </button>
+          </div>
+        </div>
+
+        <!-- Multi-Item Basket Breakdown -->
+        <div class="sk-card p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="h6 fw-bold mb-0"><i class="bi bi-basket text-primary me-2"></i>Multi-Category Estimate Breakdown</h3>
+            <span class="small text-muted">Optional multi-item tally</span>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Material</th>
+                  <th>Rate</th>
+                  <th>Weight</th>
+                  <th>Subtotal</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="calc-multi-body"></tbody>
+              <tfoot class="table-light fw-bold">
+                <tr>
+                  <td colspan="2">Combined Total</td>
+                  <td id="calc-multi-weight">0.00 kg</td>
+                  <td id="calc-multi-total" class="text-primary">₹0.00</td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Instant Result Summary Panel -->
+      <div class="col-lg-5">
+        <div class="sk-card p-4 bg-white border-success-subtle">
+          <span class="text-primary fw-semibold small text-uppercase">Instant Estimate</span>
+          <h3 class="h5 fw-bold mt-1 mb-4">Your Scrap Valuation</h3>
+
+          <div class="p-3 rounded-3 bg-soft-green border border-success-subtle mb-3">
+            <div class="small text-muted">Estimated Total Payout</div>
+            <div id="calc-total" class="display-6 fw-bold text-primary">₹0.00</div>
+          </div>
+
+          <div class="d-flex justify-content-between py-2 border-bottom small">
+            <span class="text-muted">Sample Rate Applied</span>
+            <span id="calc-rate" class="fw-semibold">₹0.00 / kg</span>
+          </div>
+          <div class="d-flex justify-content-between py-2 border-bottom small mb-3">
+            <span class="text-muted">Entered Weight</span>
+            <span id="calc-weight-summary" class="fw-semibold">0.00 kg</span>
+          </div>
+
+          <div class="alert alert-warning small mb-0">
+            <i class="bi bi-exclamation-circle-fill me-1"></i>
+            <strong>Important Disclaimer:</strong> Displayed rates are sample indicative rates only. The final price is confirmed on-site after physical quality inspection and digital weight verification.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

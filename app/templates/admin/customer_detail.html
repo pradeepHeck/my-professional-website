@@ -1,0 +1,74 @@
+{% extends "admin/layout.html" %}
+{% block title %}Customer Details — {{ site_settings.business_name }}{% endblock %}
+{% block page_heading %}Customer Profile: {{ customer.name }}{% endblock %}
+
+{% block admin_content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="sk-card p-4">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+          <h2 class="h5 fw-bold mb-1">{{ customer.name }}</h2>
+          <span class="badge {{ 'bg-success' if customer.is_active else 'bg-danger' }}">
+            {{ 'Active Account' if customer.is_active else 'Deactivated' }}
+          </span>
+        </div>
+        <form method="post" action="{{ url_for('admin.toggle_customer_status', user_id=customer.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-sm {{ 'btn-outline-danger' if customer.is_active else 'btn-outline-success' }}">
+            {{ 'Deactivate' if customer.is_active else 'Activate' }}
+          </button>
+        </form>
+      </div>
+      <hr>
+      <div class="small d-flex flex-column gap-2">
+        <div><strong>Email:</strong> {{ customer.email }}</div>
+        <div><strong>Mobile:</strong> {{ customer.mobile }}</div>
+        <div><strong>Area:</strong> {{ customer.area or '—' }} ({{ customer.pincode or '—' }})</div>
+        <div><strong>Address:</strong> {{ customer.address or '—' }}</div>
+        <div><strong>Joined:</strong> {{ customer.created_at.strftime('%d %b %Y') }}</div>
+        <div class="pt-2 border-top">
+          <strong>Total Payout Earned:</strong>
+          <span class="text-primary fw-bold">{{ format_inr(total_paid) }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="sk-card p-4">
+      <h2 class="h6 fw-bold mb-3">Pickup Requests ({{ bookings|length }})</h2>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+          <thead class="table-light">
+            <tr>
+              <th>Booking ID</th>
+              <th>Category</th>
+              <th>Weight</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in bookings %}
+              <tr>
+                <td class="fw-bold">{{ b.booking_id }}</td>
+                <td>{{ b.category.name }}</td>
+                <td>{{ b.verified_weight or b.estimated_weight }} kg</td>
+                <td>{{ format_inr(b.final_price or b.estimated_price) }}</td>
+                <td><span class="badge rounded-pill {{ status_badge_class(b.status) }}">{{ b.status }}</span></td>
+                <td class="text-end">
+                  <a href="{{ url_for('admin.request_detail', req_id=b.id) }}" class="btn btn-sm btn-primary">Manage</a>
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="6" class="text-center py-4 text-muted">No bookings yet for this customer.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

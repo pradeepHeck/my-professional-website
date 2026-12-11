@@ -1,0 +1,130 @@
+{% macro render_booking_form(form, categories, category_rates, mumbai_areas, submit_action_url) %}
+<script>
+  window.SCRAPKART_RATES = {{ category_rates|tojson }};
+</script>
+<form method="post" action="{{ submit_action_url }}" enctype="multipart/form-data" data-loading-submit novalidate>
+  {{ form.hidden_tag() }}
+  <div class="row g-3">
+    <div class="col-md-6">
+      {{ form.customer_name.label(class="form-label fw-semibold") }}
+      {{ form.customer_name(class="form-control" + (" is-invalid" if form.customer_name.errors else ""), placeholder="Full name") }}
+      {% for err in form.customer_name.errors %}
+        <div class="invalid-feedback">{{ err }}</div>
+      {% endfor %}
+    </div>
+    <div class="col-md-6">
+      {{ form.mobile.label(class="form-label fw-semibold") }}
+      {{ form.mobile(class="form-control" + (" is-invalid" if form.mobile.errors else ""), placeholder="10-digit mobile number") }}
+      {% for err in form.mobile.errors %}
+        <div class="invalid-feedback">{{ err }}</div>
+      {% endfor %}
+    </div>
+    <div class="col-md-6">
+      {{ form.email.label(class="form-label fw-semibold") }}
+      {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="you@example.com") }}
+      {% for err in form.email.errors %}
+        <div class="invalid-feedback">{{ err }}</div>
+      {% endfor %}
+    </div>
+    <div class="col-md-6">
+      <label for="mumbai-area-quick" class="form-label fw-semibold">Quick Select Mumbai Area</label>
+      <select id="mumbai-area-quick" class="form-select">
+        <option value="">Choose popular Mumbai locality (autofills pincode)</option>
+        {% for area_name, pin in mumbai_areas %}
+          <option value="{{ area_name }}" data-pincode="{{ pin }}">{{ area_name }} ({{ pin }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-8">
+      {{ form.area.label(class="form-label fw-semibold") }}
+      {{ form.area(id="area-input", class="form-control" + (" is-invalid" if form.area.errors else ""), placeholder="e.g., Andheri West, Bandra, Powai") }}
+      {% for err in form.area.errors %}
+        <div class="invalid-feedback">{{ err }}</div>
+      {% endfor %}
+    </div>
+    <div class="col-md-4">
+      {{ form.pincode.label(class="form-label fw-semibold") }}
+      {{ form.pincode(id="pincode-input", class="form-control" + (" is-invalid" if form.pincode.errors else ""), placeholder="e.g., 400053") }}
+      {% for err in form.pincode.errors %}
+        <div class="invalid-feedback">{{ err }}</div>
+      {% endfor %}
+    </div>
+    <div class="col-12">
+      {{ form.pickup_address.label(class="form-label fw-semibold") }}
+      {{ form.pickup_address(rows="2", class="form-control" + (" is-invalid" if form.pickup_address.errors else ""), placeholder="Flat/Shop No., Building/Society Name, Street & Landmark") }}
+      {% for err in form.pickup_address.errors %}
+        <div class="invalid-feedback">{{ err }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="col-md-6">
+      {{ form.category_id.label(class="form-label fw-semibold") }}
+      {{ form.category_id(id="booking-category-select", class="form-select" + (" is-invalid" if form.category_id.errors else "")) }}
+      {% for err in form.category_id.errors %}
+        <div class="invalid-feedback">{{ err }}</div>
+      {% endfor %}
+    </div>
+    <div class="col-md-6">
+      {{ form.estimated_weight.label(class="form-label fw-semibold") }}
+      <div class="input-group">
+        {{ form.estimated_weight(id="booking-weight-input", class="form-control" + (" is-invalid" if form.estimated_weight.errors else ""), placeholder="e.g., 15") }}
+        <span class="input-group-text">kg</span>
+        {% for err in form.estimated_weight.errors %}
+          <div class="invalid-feedback">{{ err }}</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Live Estimated Price Bar -->
+    <div class="col-12">
+      <div class="p-3 rounded-3 bg-soft-green border border-success-subtle d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <span class="small text-muted d-block">Estimated Value (Sample Rate: <strong id="booking-rate-preview">₹0.00/kg</strong>)</span>
+          <strong class="fs-4 text-primary" id="booking-estimate-preview">₹0.00</strong>
+        </div>
+        <span class="small text-muted">Final price confirmed after physical digital weighing.</span>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      {{ form.preferred_date.label(class="form-label fw-semibold") }}
+      {{ form.preferred_date(class="form-control" + (" is-invalid" if form.preferred_date.errors else "")) }}
+      {% for err in form.preferred_date.errors %}
+        <div class="invalid-feedback">{{ err }}</div>
+      {% endfor %}
+    </div>
+    <div class="col-md-6">
+      {{ form.preferred_time_slot.label(class="form-label fw-semibold") }}
+      {{ form.preferred_time_slot(class="form-select" + (" is-invalid" if form.preferred_time_slot.errors else "")) }}
+      {% for err in form.preferred_time_slot.errors %}
+        <div class="invalid-feedback">{{ err }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="col-12">
+      {{ form.images.label(class="form-label fw-semibold") }}
+      {{ form.images(id="scrap-images-input", class="form-control" + (" is-invalid" if form.images.errors else ""), accept=".jpg,.jpeg,.png,.webp", multiple=True) }}
+      <div class="form-text">Upload up to 5 clear photos (JPG, JPEG, PNG, WEBP, max 5 MB each).</div>
+      {% for err in form.images.errors %}
+        <div class="text-danger small mt-1">{{ err }}</div>
+      {% endfor %}
+      <div id="scrap-images-error" class="alert alert-danger small py-2 mt-2 d-none"></div>
+      <div id="scrap-images-preview" class="d-flex flex-wrap gap-2 mt-2"></div>
+    </div>
+
+    <div class="col-12">
+      {{ form.instructions.label(class="form-label fw-semibold") }}
+      {{ form.instructions(rows="2", class="form-control" + (" is-invalid" if form.instructions.errors else ""), placeholder="Optional: society gate entry instructions, mixed items, floor/lift availability") }}
+      {% for err in form.instructions.errors %}
+        <div class="invalid-feedback">{{ err }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="col-12 pt-2">
+      <button type="submit" class="btn btn-primary btn-lg px-4 fw-semibold">
+        <i class="bi bi-check-circle me-2"></i>Confirm Pickup Booking
+      </button>
+    </div>
+  </div>
+</form>
+{% endmacro %}

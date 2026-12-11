@@ -1,0 +1,90 @@
+{% extends "customer/layout.html" %}
+{% from "_tracking_widget.html" import render_tracking_card %}
+{% block title %}Track Pickup — {{ site_settings.business_name }}{% endblock %}
+{% block page_heading %}Track Scrap Pickup{% endblock %}
+
+{% block customer_content %}
+<div class="sk-card p-4 mb-4">
+  <form method="get" action="{{ url_for('customer.track_pickup') }}" class="row g-2 align-items-end">
+    <div class="col-md-9">
+      <label class="form-label fw-semibold small">Select Booking to Track</label>
+      <select name="booking_id" class="form-select" onchange="this.form.submit()">
+        {% for b in bookings %}
+          <option value="{{ b.booking_id }}" {% if booking and booking.booking_id == b.booking_id %}selected{% endif %}>
+            {{ b.booking_id }} — {{ b.category.name }} ({{ b.status }})
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3 d-grid">
+      <button type="submit" class="btn btn-primary">Load Tracking</button>
+    </div>
+  </form>
+</div>
+
+{% if booking %}
+  {{ render_tracking_card(booking, pipeline_steps, status_badge_class, format_inr) }}
+
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    {% if booking.status in ['Pending', 'Confirmed', 'Pickup Scheduled'] %}
+      <form method="post" action="{{ url_for('customer.cancel_request', booking_id=booking.booking_id) }}"
+            onsubmit="return confirm('Cancel pickup booking {{ booking.booking_id }}?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-outline-danger">
+          <i class="bi bi-x-circle me-1"></i>Cancel Booking
+        </button>
+      </form>
+    {% endif %}
+    <a href="{{ url_for('customer.support') }}" class="btn btn-outline-secondary">
+      <i class="bi bi-headset me-1"></i>Need Help With This Pickup?
+    </a>
+  </div>
+
+  <!-- Review Form after Payment Completed -->
+  {% if booking.status == 'Payment Completed' %}
+    <div class="sk-card p-4">
+      <h3 class="h6 fw-bold mb-3"><i class="bi bi-star-fill text-warning me-2"></i>Rate Your Pickup Experience</h3>
+      {% if existing_review %}
+        <div class="alert alert-success small mb-0">
+          <strong>Submitted ({{ existing_review.rating }}/5):</strong> "{{ existing_review.comment }}"
+          <span class="ms-2 badge bg-white text-dark border">
+            {{ 'Published' if existing_review.is_approved else 'Pending Moderation' }}
+          </span>
+        </div>
+      {% else %}
+        <form method="post" action="{{ url_for('customer.track_pickup_detail', booking_id=booking.booking_id) }}" novalidate>
+          {{ review_form.hidden_tag() }}
+          <div class="row g-3">
+            <div class="col-md-4">
+              {{ review_form.reviewer_name.label(class="form-label fw-semibold small") }}
+              {{ review_form.reviewer_name(class="form-control") }}
+            </div>
+            <div class="col-md-4">
+              {{ review_form.area.label(class="form-label fw-semibold small") }}
+              {{ review_form.area(class="form-control") }}
+            </div>
+            <div class="col-md-4">
+              {{ review_form.rating.label(class="form-label fw-semibold small") }}
+              {{ review_form.rating(class="form-select") }}
+            </div>
+            <div class="col-12">
+              {{ review_form.comment.label(class="form-label fw-semibold small") }}
+              {{ review_form.comment(rows="2", class="form-control", placeholder="Share your experience with our digital weighing and pickup team...") }}
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-primary btn-sm">Submit Review</button>
+            </div>
+          </div>
+        </form>
+      {% endif %}
+    </div>
+  {% endif %}
+{% else %}
+  <div class="sk-card p-5 text-center text-muted">
+    <i class="bi bi-truck fs-1 text-primary"></i>
+    <h2 class="h6 mt-3">No pickup requests found</h2>
+    <p class="small">Book a pickup first to track live status milestones here.</p>
+    <a href="{{ url_for('customer.sell_scrap') }}" class="btn btn-primary btn-sm">Sell Scrap Now</a>
+  </div>
+{% endif %}
+{% endblock %}

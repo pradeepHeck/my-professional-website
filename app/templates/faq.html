@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}FAQ — {{ site_settings.business_name }}{% endblock %}
+
+{% block content %}
+<section class="bg-white border-bottom py-4">
+  <div class="container">
+    <h1 class="h2 fw-bold mb-1">Frequently Asked Questions</h1>
+    <p class="text-muted mb-0">Clear answers about scrap pickups, digital weighing, pricing, and instant payouts in Mumbai.</p>
+  </div>
+</section>
+
+<section class="sk-section py-5">
+  <div class="container" style="max-width: 860px;">
+    <div class="accordion" id="mainFaqAccordion">
+      {% for item in faqs %}
+        <div class="accordion-item sk-card mb-3 overflow-hidden">
+          <h2 class="accordion-header">
+            <button class="accordion-button {% if not loop.first %}collapsed{% endif %} fw-semibold"
+                    type="button" data-bs-toggle="collapse" data-bs-target="#faqPage{{ loop.index }}">
+              {{ item.q }}
+            </button>
+          </h2>
+          <div id="faqPage{{ loop.index }}"
+               class="accordion-collapse collapse {% if loop.first %}show{% endif %}"
+               data-bs-parent="#mainFaqAccordion">
+            <div class="accordion-body text-muted">{{ item.a }}</div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="sk-card p-4 mt-4 d-flex flex-wrap justify-content-between align-items-center gap-3 bg-soft-green border-success-subtle">
+      <div>
+        <h3 class="h6 fw-bold mb-1">Still have questions?</h3>
+        <p class="small text-muted mb-0">Message our Mumbai support team or chat directly via WhatsApp.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('main.contact') }}" class="btn btn-primary btn-sm">Contact Us</a>
+        <a href="{{ whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-success btn-sm">
+          <i class="bi bi-whatsapp me-1"></i>WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

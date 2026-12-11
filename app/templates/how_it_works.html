@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}How It Works — {{ site_settings.business_name }}{% endblock %}
+
+{% block content %}
+<section class="bg-white border-bottom py-5">
+  <div class="container text-center">
+    <span class="sk-hero-badge mb-2"><i class="bi bi-lightning-charge"></i> Doorstep Recycling Made Effortless</span>
+    <h1 class="display-6 fw-bold mb-2">How ScrapKart Works</h1>
+    <p class="lead text-muted mx-auto mb-0" style="max-width: 640px;">
+      Sell paper, cardboard, plastics, metals, and e-waste across Mumbai in four transparent steps.
+    </p>
+  </div>
+</section>
+
+<section class="sk-section">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="sk-card p-4 h-100 d-flex gap-3">
+          <div class="sk-icon-box"><i class="bi bi-1-circle-fill"></i></div>
+          <div>
+            <h2 class="h5 fw-bold">Check Live Rates &amp; Estimate</h2>
+            <p class="text-muted small mb-0">Browse our 12 scrap categories and use the online Price Calculator to get an instant estimated payout in Rupees before booking.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="sk-card p-4 h-100 d-flex gap-3">
+          <div class="sk-icon-box"><i class="bi bi-2-circle-fill"></i></div>
+          <div>
+            <h2 class="h5 fw-bold">Schedule Pickup &amp; Upload Photos</h2>
+            <p class="text-muted small mb-0">Enter your Mumbai address, choose a date and time slot, and optionally upload photos of your scrap for faster verification.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="sk-card p-4 h-100 d-flex gap-3">
+          <div class="sk-icon-box"><i class="bi bi-3-circle-fill"></i></div>
+          <div>
+            <h2 class="h5 fw-bold">Track Executive &amp; Digital Weighing</h2>
+            <p class="text-muted small mb-0">Monitor real-time status updates as your pickup is confirmed, scheduled, and weighed on digital scales at your doorstep.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="sk-card p-4 h-100 d-flex gap-3">
+          <div class="sk-icon-box"><i class="bi bi-4-circle-fill"></i></div>
+          <div>
+            <h2 class="h5 fw-bold">Instant Payment &amp; Digital Record</h2>
+            <p class="text-muted small mb-0">Receive immediate payout via UPI, Bank Transfer, or Cash once the final weight and price are agreed, with full history saved in your account.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center mt-5">
+      <a href="{{ url_for('main.schedule_pickup') }}" class="btn btn-primary btn-lg px-4 me-2">Schedule Pickup Now</a>
+      <a href="{{ url_for('main.calculator') }}" class="btn btn-outline-primary btn-lg px-4">Try Price Calculator</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

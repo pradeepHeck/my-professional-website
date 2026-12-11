@@ -1,0 +1,161 @@
+{% extends "admin/layout.html" %}
+{% block title %}Reports &amp; Analytics — {{ site_settings.business_name }}{% endblock %}
+{% block page_heading %}Reports &amp; Analytics{% endblock %}
+
+{% block admin_content %}
+<!-- Export Action Strip -->
+<div class="sk-card p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <h2 class="h6 fw-bold mb-1">Download CSV Business Reports</h2>
+      <p class="small text-muted mb-0">Export sanitized spreadsheet reports for operations, finance, and customer audits.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_for('admin.export_report_csv', report_type='daily') }}" class="btn btn-sm btn-outline-primary">
+        <i class="bi bi-download me-1"></i>Daily CSV
+      </a>
+      <a href="{{ url_for('admin.export_report_csv', report_type='weekly') }}" class="btn btn-sm btn-outline-primary">
+        <i class="bi bi-download me-1"></i>Weekly CSV
+      </a>
+      <a href="{{ url_for('admin.export_report_csv', report_type='monthly') }}" class="btn btn-sm btn-outline-primary">
+        <i class="bi bi-download me-1"></i>Monthly CSV
+      </a>
+      <a href="{{ url_for('admin.export_report_csv', report_type='category') }}" class="btn btn-sm btn-outline-primary">
+        <i class="bi bi-download me-1"></i>Category CSV
+      </a>
+      <a href="{{ url_for('admin.export_report_csv', report_type='customers') }}" class="btn btn-sm btn-primary">
+        <i class="bi bi-download me-1"></i>Customer Activity CSV
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Monthly Trend Chart -->
+<div class="sk-card p-4 mb-4">
+  <h2 class="h6 fw-bold mb-3">6-Month Scrap Weight (kg) &amp; Payout Trend</h2>
+  <canvas id="monthlyReportsChart" height="100"></canvas>
+</div>
+
+<!-- Tabbed Detailed Reports -->
+<div class="sk-card p-4">
+  <ul class="nav nav-tabs mb-3" id="reportTabs" role="tablist">
+    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-daily" type="button">Daily (14 Days)</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-weekly" type="button">Weekly (8 Weeks)</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-monthly" type="button">Monthly (6 Months)</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-category" type="button">Category-Wise</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-customers" type="button">Customer Activity</button></li>
+  </ul>
+
+  <div class="tab-content small">
+    {% macro render_period_table(rows, col_title) %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>{{ col_title }}</th>
+              <th>Total Bookings</th>
+              <th>Completed Pickups</th>
+              <th>Scrap Weight (kg)</th>
+              <th>Total Payout (₹)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in rows %}
+              <tr>
+                <td class="fw-semibold">{{ r.label or r.name }}</td>
+                <td>{{ r.bookings }}</td>
+                <td>{{ r.completed }}</td>
+                <td>{{ '%.2f'|format(r.weight) }} kg</td>
+                <td class="fw-bold text-primary">{{ format_inr(r.payout) }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="5" class="text-center py-3 text-muted">No records available.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endmacro %}
+
+    <div class="tab-pane fade show active" id="tab-daily">
+      {{ render_period_table(report_data.daily, 'Date') }}
+    </div>
+    <div class="tab-pane fade" id="tab-weekly">
+      {{ render_period_table(report_data.weekly, 'Week Range') }}
+    </div>
+    <div class="tab-pane fade" id="tab-monthly">
+      {{ render_period_table(report_data.monthly, 'Month') }}
+    </div>
+    <div class="tab-pane fade" id="tab-category">
+      {{ render_period_table(report_data.category, 'Scrap Category') }}
+    </div>
+    <div class="tab-pane fade" id="tab-customers">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Customer</th>
+              <th>Area</th>
+              <th>Total Bookings</th>
+              <th>Completed</th>
+              <th>Total Weight</th>
+              <th>Total Earnings</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in report_data.customers %}
+              <tr>
+                <td>
+                  <div class="fw-semibold">{{ c.name }}</div>
+                  <small class="text-muted">{{ c.email }} &bull; {{ c.mobile }}</small>
+                </td>
+                <td>{{ c.area }}</td>
+                <td>{{ c.total_bookings }}</td>
+                <td>{{ c.completed_pickups }}</td>
+                <td>{{ '%.2f'|format(c.total_weight) }} kg</td>
+                <td class="fw-bold text-primary">{{ format_inr(c.total_payout) }}</td>
+                <td>{{ c.status }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const ctx = document.getElementById("monthlyReportsChart");
+  if (ctx && typeof Chart !== "undefined") {
+    const monthly = {{ report_data.monthly|tojson }};
+    new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: monthly.map(m => m.label),
+        datasets: [
+          {
+            label: "Scrap Weight (kg)",
+            data: monthly.map(m => +m.weight.toFixed(2)),
+            borderColor: "#15803D",
+            backgroundColor: "rgba(21, 128, 61, 0.12)",
+            fill: true,
+            tension: 0.3
+          },
+          {
+            label: "Payout (₹ / 10)",
+            data: monthly.map(m => +(m.payout / 10).toFixed(2)),
+            borderColor: "#10B981",
+            borderDash: [5, 5],
+            tension: 0.3
+          }
+        ]
+      },
+      options: { responsive: true, scales: { y: { beginAtZero: true } } }
+    });
+  }
+});
+</script>
+{% endblock %}

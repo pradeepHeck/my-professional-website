@@ -1,0 +1,79 @@
+{% extends "customer/layout.html" %}
+{% block title %}My Profile — {{ site_settings.business_name }}{% endblock %}
+{% block page_heading %}My Profile{% endblock %}
+
+{% block customer_content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="sk-card p-4">
+      <h2 class="h6 fw-bold mb-3">Personal &amp; Pickup Address Details</h2>
+      <form method="post" action="{{ url_for('customer.profile') }}" data-loading-submit novalidate>
+        {{ profile_form.hidden_tag() }}
+        <input type="hidden" name="save_profile" value="1">
+        <div class="row g-3">
+          <div class="col-md-6">
+            {{ profile_form.name.label(class="form-label fw-semibold") }}
+            {{ profile_form.name(class="form-control" + (" is-invalid" if profile_form.name.errors else "")) }}
+            {% for err in profile_form.name.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            {{ profile_form.mobile.label(class="form-label fw-semibold") }}
+            {{ profile_form.mobile(class="form-control" + (" is-invalid" if profile_form.mobile.errors else "")) }}
+            {% for err in profile_form.mobile.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Registered Email</label>
+            <input type="email" class="form-control bg-light" value="{{ current_user.email }}" readonly>
+          </div>
+          <div class="col-md-6">
+            {{ profile_form.area.label(class="form-label fw-semibold") }}
+            {{ profile_form.area(class="form-control", placeholder="e.g., Andheri West") }}
+          </div>
+          <div class="col-md-6">
+            {{ profile_form.pincode.label(class="form-label fw-semibold") }}
+            {{ profile_form.pincode(class="form-control" + (" is-invalid" if profile_form.pincode.errors else ""), placeholder="400053") }}
+            {% for err in profile_form.pincode.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="col-12">
+            {{ profile_form.address.label(class="form-label fw-semibold") }}
+            {{ profile_form.address(rows="2", class="form-control") }}
+          </div>
+          <div class="col-md-6">
+            {{ profile_form.preferred_language.label(class="form-label fw-semibold") }}
+            {{ profile_form.preferred_language(class="form-select") }}
+          </div>
+          <div class="col-12 pt-2">
+            <button type="submit" class="btn btn-primary fw-semibold">Save Profile</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="sk-card p-4">
+      <h2 class="h6 fw-bold mb-3">Change Password</h2>
+      <form method="post" action="{{ url_for('customer.profile') }}" data-loading-submit novalidate>
+        {{ password_form.hidden_tag() }}
+        <input type="hidden" name="change_password" value="1">
+        <div class="mb-3">
+          {{ password_form.current_password.label(class="form-label fw-semibold") }}
+          {{ password_form.current_password(class="form-control" + (" is-invalid" if password_form.current_password.errors else "")) }}
+          {% for err in password_form.current_password.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="mb-3">
+          {{ password_form.new_password.label(class="form-label fw-semibold") }}
+          {{ password_form.new_password(class="form-control" + (" is-invalid" if password_form.new_password.errors else "")) }}
+          {% for err in password_form.new_password.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="mb-3">
+          {{ password_form.confirm_new_password.label(class="form-label fw-semibold") }}
+          {{ password_form.confirm_new_password(class="form-control" + (" is-invalid" if password_form.confirm_new_password.errors else "")) }}
+          {% for err in password_form.confirm_new_password.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+        </div>
+        <button type="submit" class="btn btn-outline-primary w-100 fw-semibold">Update Password</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

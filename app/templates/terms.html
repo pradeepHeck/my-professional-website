@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Terms &amp; Conditions — {{ site_settings.business_name }}{% endblock %}
+
+{% block content %}
+<section class="sk-section py-5">
+  <div class="container" style="max-width: 860px;">
+    <div class="sk-card p-4 p-md-5">
+      <h1 class="h2 fw-bold mb-2">Terms &amp; Conditions</h1>
+      <p class="text-muted small mb-4">Effective Date: December 2026 &bull; {{ site_settings.business_name }} ({{ site_settings.service_city }})</p>
+
+      <h2 class="h5 fw-bold mt-4">1. Service Area &amp; Bookings</h2>
+      <p class="small text-muted">
+        ScrapKart doorstep pickup services apply within designated Mumbai, Maharashtra pincodes during active operating hours ({{ site_settings.operating_hours }}).
+      </p>
+
+      <h2 class="h5 fw-bold mt-4">2. Sample Rates &amp; Final Pricing</h2>
+      <p class="small text-muted">
+        Rates displayed in the Scrap Price List and Price Calculator are sample indicative rates in Indian Rupees (₹). Final payout is determined only after physical material inspection, contamination/moisture assessment, and on-site digital weighing.
+      </p>
+
+      <h2 class="h5 fw-bold mt-4">3. Prohibited &amp; Hazardous Items</h2>
+      <p class="small text-muted">
+        ScrapKart does not collect hazardous chemicals, biomedical waste, pressurized cylinders, or stolen goods. Sellers confirm legal ownership of all materials handed over for recycling.
+      </p>
+
+      <h2 class="h5 fw-bold mt-4">4. Cancellations &amp; Payments</h2>
+      <p class="small text-muted mb-0">
+        Customers may cancel pending bookings prior to dispatch from the Customer Panel. Payments are settled immediately upon final weight confirmation via Cash, UPI, or Bank Transfer.
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

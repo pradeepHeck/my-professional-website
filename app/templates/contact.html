@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Contact Us — {{ site_settings.business_name }}{% endblock %}
+
+{% block content %}
+<section class="bg-white border-bottom py-4">
+  <div class="container">
+    <h1 class="h2 fw-bold mb-1">Contact ScrapKart Mumbai</h1>
+    <p class="text-muted mb-0">Questions about bulk scrap, housing society drives, or pickup bookings? Reach out to our team.</p>
+  </div>
+</section>
+
+<section class="sk-section py-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="sk-card p-4 h-100">
+          <h2 class="h5 fw-bold mb-3">Send Us a Message</h2>
+          <form method="post" action="{{ url_for('main.contact') }}" data-loading-submit novalidate>
+            {{ form.hidden_tag() }}
+            <div class="row g-3">
+              <div class="col-md-6">
+                {{ form.name.label(class="form-label fw-semibold") }}
+                {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else "")) }}
+                {% for err in form.name.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                {{ form.email.label(class="form-label fw-semibold") }}
+                {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else "")) }}
+                {% for err in form.email.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                {{ form.mobile.label(class="form-label fw-semibold") }}
+                {{ form.mobile(class="form-control" + (" is-invalid" if form.mobile.errors else ""), placeholder="Optional 10-digit mobile") }}
+                {% for err in form.mobile.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                {{ form.category.label(class="form-label fw-semibold") }}
+                {{ form.category(class="form-select") }}
+              </div>
+              <div class="col-12">
+                {{ form.subject.label(class="form-label fw-semibold") }}
+                {{ form.subject(class="form-control" + (" is-invalid" if form.subject.errors else "")) }}
+                {% for err in form.subject.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-12">
+                {{ form.message.label(class="form-label fw-semibold") }}
+                {{ form.message(rows="4", class="form-control" + (" is-invalid" if form.message.errors else "")) }}
+                {% for err in form.message.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-12">
+                <button type="submit" class="btn btn-primary btn-lg px-4">
+                  <i class="bi bi-send me-2"></i>Send Message
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="sk-card p-4 mb-4">
+          <h2 class="h5 fw-bold mb-3">Business Contact Details</h2>
+          <div class="d-flex flex-column gap-3 small">
+            <div class="d-flex gap-3">
+              <div class="sk-icon-box" style="width: 40px; height: 40px; font-size: 1.1rem;"><i class="bi bi-telephone"></i></div>
+              <div>
+                <div class="text-muted">Phone</div>
+                <div class="fw-semibold">{{ site_settings.business_phone }}</div>
+              </div>
+            </div>
+            <div class="d-flex gap-3">
+              <div class="sk-icon-box" style="width: 40px; height: 40px; font-size: 1.1rem;"><i class="bi bi-envelope"></i></div>
+              <div>
+                <div class="text-muted">Email</div>
+                <div class="fw-semibold">{{ site_settings.business_email }}</div>
+              </div>
+            </div>
+            <div class="d-flex gap-3">
+              <div class="sk-icon-box" style="width: 40px; height: 40px; font-size: 1.1rem;"><i class="bi bi-geo-alt"></i></div>
+              <div>
+                <div class="text-muted">Address</div>
+                <div class="fw-semibold">{{ site_settings.business_address }}</div>
+              </div>
+            </div>
+            <div class="d-flex gap-3">
+              <div class="sk-icon-box" style="width: 40px; height: 40px; font-size: 1.1rem;"><i class="bi bi-clock"></i></div>
+              <div>
+                <div class="text-muted">Operating Hours</div>
+                <div class="fw-semibold">{{ site_settings.operating_hours }}</div>
+              </div>
+            </div>
+          </div>
+
+          <hr class="my-3">
+          <a href="{{ whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-success w-100 fw-semibold">
+            <i class="bi bi-whatsapp me-2"></i>Chat With Us on WhatsApp
+          </a>
+        </div>
+
+        <!-- Google Maps Location Section -->
+        <div class="sk-card overflow-hidden">
+          <div class="p-3 border-bottom fw-bold small">
+            <i class="bi bi-map text-primary me-1"></i>Mumbai Service Area Map
+          </div>
+          {% if site_settings.google_maps_embed_url %}
+            <div class="ratio ratio-16x9">
+              <iframe src="{{ site_settings.google_maps_embed_url }}"
+                      title="ScrapKart Mumbai Location"
+                      loading="lazy"
+                      referrerpolicy="no-referrer-when-downgrade"
+                      style="border:0;" allowfullscreen></iframe>
+            </div>
+          {% else %}
+            <div class="p-4 text-center text-muted small">Map location configurable in Admin Settings.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

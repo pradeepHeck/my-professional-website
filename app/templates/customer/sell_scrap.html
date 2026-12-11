@@ -1,0 +1,24 @@
+{% extends "customer/layout.html" %}
+{% from "_booking_form.html" import render_booking_form %}
+{% block title %}Sell Scrap — {{ site_settings.business_name }}{% endblock %}
+{% block page_heading %}Sell Scrap &amp; Book Pickup{% endblock %}
+
+{% block customer_content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="sk-card p-4">
+      {{ render_booking_form(form, categories, category_rates, mumbai_areas, url_for('customer.sell_scrap')) }}
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="sk-card p-4">
+      <h3 class="h6 fw-bold mb-3">Why Sell From Your Account?</h3>
+      <ul class="small text-muted d-flex flex-column gap-2 ps-3 mb-0">
+        <li>Your profile contact and Mumbai address are automatically pre-filled.</li>
+        <li>Track status milestones live from Pending to Payment Completed.</li>
+        <li>Download and view past weight verification and UPI/cash payout records.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

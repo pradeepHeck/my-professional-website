@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Create Account — {{ site_settings.business_name }}{% endblock %}
+
+{% block content %}
+<section class="sk-section py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-9 col-lg-7">
+        <div class="sk-card p-4 p-md-5">
+          <div class="text-center mb-4">
+            <div class="sk-icon-box mx-auto mb-3"><i class="bi bi-person-plus"></i></div>
+            <h1 class="h3 fw-bold mb-1">Create Customer Account</h1>
+            <p class="small text-muted mb-0">Start selling scrap from your doorstep in Mumbai.</p>
+          </div>
+
+          <form method="post" action="{{ url_for('auth.register') }}" data-loading-submit novalidate>
+            {{ form.hidden_tag() }}
+            <div class="row g-3">
+              <div class="col-md-6">
+                {{ form.name.label(class="form-label fw-semibold") }}
+                {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else ""), placeholder="Full name") }}
+                {% for err in form.name.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                {{ form.mobile.label(class="form-label fw-semibold") }}
+                {{ form.mobile(class="form-control" + (" is-invalid" if form.mobile.errors else ""), placeholder="10-digit mobile number") }}
+                {% for err in form.mobile.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-12">
+                {{ form.email.label(class="form-label fw-semibold") }}
+                {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="you@example.com") }}
+                {% for err in form.email.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-md-7">
+                {{ form.area.label(class="form-label fw-semibold") }}
+                {{ form.area(class="form-select" + (" is-invalid" if form.area.errors else "")) }}
+                {% for err in form.area.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-md-5">
+                {{ form.pincode.label(class="form-label fw-semibold") }}
+                {{ form.pincode(class="form-control" + (" is-invalid" if form.pincode.errors else ""), placeholder="400053") }}
+                {% for err in form.pincode.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-12">
+                {{ form.address.label(class="form-label fw-semibold") }}
+                {{ form.address(rows="2", class="form-control" + (" is-invalid" if form.address.errors else ""), placeholder="Optional flat/building address for faster booking") }}
+                {% for err in form.address.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                {{ form.password.label(class="form-label fw-semibold") }}
+                {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), placeholder="Min 8 characters") }}
+                {% for err in form.password.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                {{ form.confirm_password.label(class="form-label fw-semibold") }}
+                {{ form.confirm_password(class="form-control" + (" is-invalid" if form.confirm_password.errors else ""), placeholder="Re-enter password") }}
+                {% for err in form.confirm_password.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-12 pt-2">
+                <button type="submit" class="btn btn-primary w-100 btn-lg fw-semibold">
+                  <i class="bi bi-check-circle me-2"></i>Register Account
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <hr class="my-4">
+          <div class="text-center small">
+            Already registered?
+            <a href="{{ url_for('auth.login') }}" class="fw-semibold text-decoration-none">Sign In Here</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends "customer/layout.html" %}
+{% block title %}Customer Dashboard — {{ site_settings.business_name }}{% endblock %}
+{% block page_heading %}Customer Dashboard{% endblock %}
+
+{% block customer_content %}
+<!-- Statistics Row -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="sk-stat-card d-flex align-items-center gap-3">
+      <div class="sk-icon-box"><i class="bi bi-box-seam"></i></div>
+      <div>
+        <div class="text-muted small">Total Requests</div>
+        <div class="h4 fw-bold mb-0">{{ total_requests }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="sk-stat-card d-flex align-items-center gap-3">
+      <div class="sk-icon-box bg-warning-subtle text-warning-emphasis"><i class="bi bi-hourglass-split"></i></div>
+      <div>
+        <div class="text-muted small">Pending Requests</div>
+        <div class="h4 fw-bold mb-0">{{ pending_requests }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="sk-stat-card d-flex align-items-center gap-3">
+      <div class="sk-icon-box bg-success-subtle text-success"><i class="bi bi-check2-circle"></i></div>
+      <div>
+        <div class="text-muted small">Completed Pickups</div>
+        <div class="h4 fw-bold mb-0">{{ completed_pickups }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="sk-stat-card d-flex align-items-center gap-3">
+      <div class="sk-icon-box bg-primary text-white"><i class="bi bi-currency-rupee"></i></div>
+      <div>
+        <div class="text-muted small">Total Earnings</div>
+        <div class="h4 fw-bold mb-0 text-primary">{{ format_inr(total_earnings) }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Recent Bookings -->
+  <div class="col-lg-8">
+    <div class="sk-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Recent Pickup Bookings</h2>
+        <a href="{{ url_for('customer.requests_list') }}" class="btn btn-sm btn-outline-primary">View All</a>
+      </div>
+      {% if recent_bookings %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small">
+              <tr>
+                <th>Booking ID</th>
+                <th>Category</th>
+                <th>Pickup Date</th>
+                <th>Est. / Final</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody class="small">
+              {% for b in recent_bookings %}
+                <tr>
+                  <td class="fw-semibold">{{ b.booking_id }}</td>
+                  <td>{{ b.category.name }} ({{ b.verified_weight or b.estimated_weight }} kg)</td>
+                  <td>{{ b.effective_pickup_date.strftime('%d %b %Y') }}</td>
+                  <td class="fw-semibold">{{ format_inr(b.final_price or b.estimated_price) }}</td>
+                  <td><span class="badge rounded-pill {{ status_badge_class(b.status) }}">{{ b.status }}</span></td>
+                  <td class="text-end">
+                    <a href="{{ url_for('customer.track_pickup_detail', booking_id=b.booking_id) }}" class="btn btn-sm btn-light border">Track</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="text-center py-4 text-muted">
+          <i class="bi bi-recycle fs-2 text-primary"></i>
+          <p class="mt-2 mb-3">You haven't booked a scrap pickup yet.</p>
+          <a href="{{ url_for('customer.sell_scrap') }}" class="btn btn-primary btn-sm">Sell Scrap Now</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Notifications & Quick Actions -->
+  <div class="col-lg-4">
+    <div class="sk-card p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Recent Notifications</h2>
+        <a href="{{ url_for('customer.notifications') }}" class="small text-decoration-none">View All</a>
+      </div>
+      {% if notifications %}
+        <div class="d-flex flex-column gap-2">
+          {% for n in notifications %}
+            <div class="p-2 rounded-3 border {% if not n.is_read %}bg-soft-green border-success-subtle{% else %}bg-light{% endif %}">
+              <div class="fw-semibold small">{{ n.title }}</div>
+              <div class="text-muted" style="font-size: 0.78rem;">{{ n.message }}</div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No notifications yet.</p>
+      {% endif %}
+    </div>
+
+    <div class="sk-card p-4">
+      <h2 class="h6 fw-bold mb-3">Quick Scrap Rates</h2>
+      <div class="d-flex flex-column gap-2 small mb-3">
+        {% for c in categories %}
+          <div class="d-flex justify-content-between border-bottom pb-1">
+            <span>{{ c.name }}</span>
+            <strong class="text-primary">₹{{ '%.2f'|format(c.current_price) }}/kg</strong>
+          </div>
+        {% endfor %}
+      </div>
+      <a href="{{ url_for('customer.estimates') }}" class="btn btn-outline-primary btn-sm w-100">Open Price Estimator</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

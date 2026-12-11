@@ -1,0 +1,95 @@
+{% extends "admin/layout.html" %}
+{% from "_tracking_widget.html" import render_tracking_card %}
+{% block title %}Manage Booking {{ booking.booking_id }} — {{ site_settings.business_name }}{% endblock %}
+{% block page_heading %}Booking Management: {{ booking.booking_id }}{% endblock %}
+
+{% block admin_content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    {{ render_tracking_card(booking, pipeline_steps, status_badge_class, format_inr) }}
+
+    <div class="d-flex flex-wrap gap-2">
+      {% if booking.status == 'Pending' %}
+        <form method="post" action="{{ url_for('admin.request_quick_action', req_id=booking.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="confirm">
+          <button type="submit" class="btn btn-success"><i class="bi bi-check-lg me-1"></i>Quick Confirm</button>
+        </form>
+      {% endif %}
+      {% if booking.status not in ['Payment Completed', 'Cancelled'] %}
+        <form method="post" action="{{ url_for('admin.request_quick_action', req_id=booking.id) }}"
+              onsubmit="return confirm('Reject/Cancel booking {{ booking.booking_id }}?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="reject">
+          <button type="submit" class="btn btn-outline-danger"><i class="bi bi-x-lg me-1"></i>Reject / Cancel</button>
+        </form>
+      {% endif %}
+      <a href="{{ url_for('admin.requests_list') }}" class="btn btn-outline-secondary ms-auto">Back to All Requests</a>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="sk-card p-4" id="admin-rate-snapshot" data-rate="{{ '%.2f'|format(booking.rate_per_kg_snapshot) }}">
+      <h2 class="h6 fw-bold mb-3">Update Status, Schedule &amp; Final Price</h2>
+      <form method="post" action="{{ url_for('admin.request_detail', req_id=booking.id) }}" data-loading-submit novalidate>
+        {{ form.hidden_tag() }}
+
+        <div class="mb-3">
+          {{ form.status.label(class="form-label fw-semibold small") }}
+          {{ form.status(class="form-select") }}
+        </div>
+
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            {{ form.verified_weight.label(class="form-label fw-semibold small") }}
+            {{ form.verified_weight(id="admin-verified-weight", class="form-control", placeholder="kg") }}
+          </div>
+          <div class="col-6">
+            {{ form.final_price.label(class="form-label fw-semibold small") }}
+            <div class="input-group">
+              {{ form.final_price(id="admin-final-price", class="form-control", placeholder="₹") }}
+              <button type="button" id="admin-autocalc-price" class="btn btn-outline-primary btn-sm" title="Calculate at ₹{{ '%.2f'|format(booking.rate_per_kg_snapshot) }}/kg">
+                Calc
+              </button>
+            </div>
+          </div>
+          <div class="col-12">
+            <small class="text-muted">Snapshot rate: ₹{{ '%.2f'|format(booking.rate_per_kg_snapshot) }}/kg (click Calc after entering verified weight)</small>
+          </div>
+        </div>
+
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            {{ form.scheduled_date.label(class="form-label fw-semibold small") }}
+            {{ form.scheduled_date(class="form-control") }}
+          </div>
+          <div class="col-6">
+            {{ form.scheduled_time_slot.label(class="form-label fw-semibold small") }}
+            {{ form.scheduled_time_slot(class="form-select") }}
+          </div>
+        </div>
+
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            {{ form.assigned_collector_name.label(class="form-label fw-semibold small") }}
+            {{ form.assigned_collector_name(class="form-control", placeholder="e.g., Suresh Patil") }}
+          </div>
+          <div class="col-6">
+            {{ form.assigned_collector_phone.label(class="form-label fw-semibold small") }}
+            {{ form.assigned_collector_phone(class="form-control", placeholder="Mobile number") }}
+          </div>
+        </div>
+
+        <div class="mb-3">
+          {{ form.admin_notes.label(class="form-label fw-semibold small") }}
+          {{ form.admin_notes(rows="3", class="form-control", placeholder="Status remarks or inspection notes visible in timeline...") }}
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 fw-semibold">
+          <i class="bi bi-save me-1"></i>Save Booking Update
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
